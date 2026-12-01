@@ -166,8 +166,14 @@ class Harness:
             # A real embedder: measure the thresholds MemDream actually ships
             # with. The overrides below are tuned for the fake embedder and
             # would make the numbers describe a configuration nobody runs.
+            # One exception: synthesis waits for 20 memories before it looks
+            # for patterns, and a case holds 3-6. Lowering only that gate
+            # measures pattern quality; clustering keeps its shipped threshold.
             settings = Settings(
-                llm_provider="openai", embedding_provider="openai", **infrastructure
+                llm_provider="openai",
+                embedding_provider="openai",
+                dream={"synthesis": {"min_memories": 3}},
+                **infrastructure,
             )
             if not settings.openai_api_key:
                 raise SystemExit("OPENAI_API_KEY is not set (environment or .env).")

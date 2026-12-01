@@ -220,3 +220,5 @@ __marimo__/
 
 
 data/
+# Downloaded benchmark datasets
+eval/benchmarks/data/
