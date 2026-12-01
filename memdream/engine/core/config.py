@@ -265,7 +265,7 @@ class ConsolidationSettings(BaseModel):
     #
     # **Off by default, and it must stay off until you have watched it.**
     #
-    # Expiring a memory because nothing has recalled it is a judgement, not a
+    # Expiring a memory because nothing has recalled it is a judgment, not a
     # fact — unlike a closed validity window, which is provably false. Judgement
     # needs evidence, and the evidence is `lastRecalledAt`, which only starts
     # accumulating the day recall tracking is switched on.
