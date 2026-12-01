@@ -1,0 +1,88 @@
+{
+  "benchmark": "LongMemEval (oracle split)",
+  "system": "memdream",
+  "tag": "pilot-memdream",
+  "date": "2026-12-01",
+  "memoryModel": "gpt-4o-mini",
+  "answerModel": "gpt-4o-mini",
+  "judgeModel": "gpt-4o",
+  "k": 10,
+  "overall": {
+    "n": 30,
+    "accuracy": 66.7
+  },
+  "overallExcludingAssistantRecall": {
+    "n": 25,
+    "accuracy": 76.0
+  },
+  "abstention": {
+    "n": 0,
+    "accuracy": 0
+  },
+  "byType": {
+    "knowledge-update": {
+      "n": 5,
+      "accuracy": 100.0
+    },
+    "multi-session": {
+      "n": 5,
+      "accuracy": 60.0
+    },
+    "single-session-assistant": {
+      "n": 5,
+      "accuracy": 20.0
+    },
+    "single-session-preference": {
+      "n": 5,
+      "accuracy": 40.0
+    },
+    "single-session-user": {
+      "n": 5,
+      "accuracy": 100.0
+    },
+    "temporal-reasoning": {
+      "n": 5,
+      "accuracy": 80.0
+    }
+  },
+  "meanContextChars": 745,
+  "ingestSeconds": 227,
+  "totalSeconds": 233,
+  "answerAndJudgeUsage": {
+    "tokens": {
+      "gpt-4o-mini": {
+        "prompt": 9898,
+        "completion": 806
+      },
+      "gpt-4o": {
+        "prompt": 5164,
+        "completion": 210
+      }
+    },
+    "estimatedCostUsd": 0.017
+  },
+  "system_details": {
+    "decisions": {
+      "NOTHING_EXTRACTED": 21,
+      "ADD": 320,
+      "MERGE": 188,
+      "SUPERSEDE": 17,
+      "NOOP": 33
+    },
+    "addErrors": 0,
+    "memoryTokens": {
+      "inputTokens": 439292,
+      "outputTokens": 65555,
+      "estimatedCost": 0.10522899999999998
+    },
+    "addLatencyMs": {
+      "p50": 7544,
+      "p95": 15967
+    },
+    "searchLatencyMs": {
+      "p50": 1175,
+      "p95": 1773
+    },
+    "domainSentence": "The user is chatting with an AI assistant about their life, plans, purchases, work and hobbies. Also remember events with their date, and the numbers, names, places and changes the user mentions."
+  }
+}

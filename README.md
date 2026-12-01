@@ -389,6 +389,29 @@ Measured with `gpt-4o-mini` + `text-embedding-3-small`:
 
 ---
 
+## How it compares
+
+Keeping memory correct over time is not a new idea. Mem0's hosted platform has a
+feature called Dream, and Claude Managed Agents has "dreaming". What MemDream
+adds is doing it in open source, inside your own process, with any model.
+
+| | MemDream | Mem0 open source | Mem0 platform | Claude memory + dreaming |
+|---|---|---|---|---|
+| Runs | in your process | your infrastructure | hosted | hosted by Anthropic |
+| Licence | Apache 2.0 | Apache 2.0 | paid plans | research preview |
+| Contradiction ("I moved") | decided when the fact arrives; old fact kept as linked history | both facts kept; your code calls `update`/`delete` | old fact flagged superseded | fixed when a dream job runs |
+| Background consolidation | built in, automatic | not available | Dream | dreams (API-triggered job) |
+| Prompts | you write them all | custom instructions | custom instructions | an `instructions` string |
+| Audit of every decision | yes, with reasons, NOOPs included | per-memory history | events feed | memory versions |
+| Models | OpenAI, Anthropic, Gemini, Ollama, Azure, … | many | managed | Claude only |
+| Languages | Python | Python, TypeScript | Python, TypeScript, REST | any (API) |
+
+Mem0 has a far larger ecosystem (TypeScript, integrations, MCP, a graph over
+entities) and publishes benchmark results. Compiled from each project's
+documentation in December 2026; check theirs for current details.
+
+---
+
 ## Testing and evaluation
 
 ```bash
@@ -396,8 +419,15 @@ git clone https://github.com/Mamlesh18/MemDream.git && cd MemDream
 pip install -e ".[dev]"
 pytest                 # fully offline, no credentials needed
 python -m eval.run     # 250 hand-written cases: 50 each of ADD, MERGE, SUPERSEDE, NOOP, SYNTHESIS
-python -m eval.run --provider azure --report eval/results/azure.json
+python -m eval.run --provider openai                 # the same cases on gpt-4o-mini
+python -m eval.benchmarks.locomo                     # public benchmark: LoCoMo
+python -m eval.benchmarks.longmemeval                # public benchmark: LongMemEval
 ```
+
+On `gpt-4o-mini` with the default configuration, the decision step scores
+**ADD 94% · MERGE 98% · SUPERSEDE 98% · NOOP 100%**. Public benchmark runs
+(LoCoMo, LongMemEval) are in progress. Full numbers, partial runs and how to
+reproduce them: [`docs/benchmarks.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/benchmarks.md).
 
 The evaluation set includes the cases that must *not* fire: added detail that
 looks like a contradiction, two pets that look like duplicates, patterns already
@@ -437,6 +467,7 @@ the REST endpoints: [`docs/self-hosting.md`](https://github.com/Mamlesh18/MemDre
 | | |
 |---|---|
 | [`docs/sdk.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/sdk.md) | Every method and argument — start here |
+| [`docs/benchmarks.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/benchmarks.md) | Evaluation results and how to reproduce them |
 | [`docs/prompts.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/prompts.md) | Writing your own prompts |
 | [`docs/concepts.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/concepts.md) | Scope, the memory lifecycle, ranking and Dream |
 | [`config/dream.yaml`](https://github.com/Mamlesh18/MemDream/blob/main/config/dream.yaml) | Every tunable, annotated |

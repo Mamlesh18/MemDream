@@ -1,0 +1,77 @@
+
+====================================================================
+DREAM MEMORY — EVALUATION REPORT
+====================================================================
+suite           cases  passed   overall    action
+--------------------------------------------------------------------
+add                50      47    94.0%     94.0%
+merge              50      49    98.0%     98.0%
+supersede          50      49    98.0%    100.0%
+noop               50      50   100.0%    100.0%
+synthesis          50      20    40.0%     40.0%
+--------------------------------------------------------------------
+TOTAL             250     215    86.0%
+
+Completed in 820.4s
+
+Confusion (expected -> actual):
+  ADD          ADD=47, SUPERSEDE=2, MERGE=1
+  MERGE        MERGE=49, SUPERSEDE=1
+  NOOP         NOOP=70
+  SUPERSEDE    SUPERSEDE=50
+  SYNTHESIZE   NOOP=30
+
+35 failing case(s):
+  add_17           ADD -> MERGE
+    expected ADD, got MERGE
+  add_30           ADD -> SUPERSEDE
+    expected ADD, got SUPERSEDE
+  add_31           ADD -> SUPERSEDE
+    expected ADD, got SUPERSEDE
+  mrg_09           MERGE -> SUPERSEDE
+    expected MERGE, got SUPERSEDE
+  sup_49           SUPERSEDE -> SUPERSEDE
+    targets: expected indices [0, 1], got 1 id(s)
+  syn_01           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  syn_02           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  syn_03           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  syn_04           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  syn_05           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  syn_06           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  syn_07           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  syn_08           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  syn_09           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  syn_10           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  syn_11           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  syn_12           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  syn_13           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  syn_14           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  syn_15           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  syn_16           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  syn_17           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  syn_18           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  syn_19           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  syn_20           SYNTHESIZE -> NOOP
+    expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)
+  ... and 10 more
+
+Report written to eval\results\decision-gpt-4o-mini.json
