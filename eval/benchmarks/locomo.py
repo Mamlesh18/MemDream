@@ -29,7 +29,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from eval.benchmarks.common import DATA_DIR, Models, Timer, f1, load_openai_key, percentile
+from eval.benchmarks.common import (
+    DATA_DIR,
+    Models,
+    OutOfCredit,
+    Timer,
+    f1,
+    guarded,
+    load_openai_key,
+    percentile,
+)
 
 URL = "https://raw.githubusercontent.com/snap-research/locomo/main/data/locomo10.json"
 CATEGORIES = {1: "multi-hop", 2: "temporal", 3: "open-domain", 4: "single-hop"}
@@ -98,8 +107,8 @@ class MemDreamSystem:
             prompts=str(Path(__file__).resolve().parents[2] / "prompts"),
             llm=f"openai:{args.memory_model}",
             embeddings="openai:text-embedding-3-small",
-            database="memory",
-            vector="memory",
+            database=args.database,
+            vector=args.vector,
             domain=DOMAIN,
             auto_dream=args.auto_dream,
         )
@@ -108,6 +117,7 @@ class MemDreamSystem:
         self.add_ms: list[float] = []
         self.search_ms: list[float] = []
         self.scopes: list[str] = []
+        self.reuse = args.reuse
 
     @staticmethod
     def scope(sample: dict[str, Any], speaker: str) -> str:
@@ -142,6 +152,10 @@ class MemDreamSystem:
 
     async def ingest(self, samples: list[dict[str, Any]]) -> None:
         await self.mem.start()
+        if self.reuse:
+            self.scopes = [self.scope(s, s["conversation"][who]) for s in samples
+                           for who in ("speaker_a", "speaker_b")]
+            return
         jobs = []
         for sample in samples:
             for speaker in (sample["conversation"]["speaker_a"], sample["conversation"]["speaker_b"]):
@@ -263,6 +277,7 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
     picked = [data[i] for i in args.conversations] if args.conversations else data
     models = Models(answer_model=args.answer_model, judge_model=args.judge_model,
                     concurrency=args.concurrency)
+    await models.preflight()
     system = SYSTEMS[args.system](args, models)
 
     out_dir = Path(args.out)
@@ -295,13 +310,21 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
         jobs.extend(one(sample, qa) for qa in qs)
 
     rows: list[dict[str, Any]] = []
+    errors: list[str] = []
+    stopped = ""
     with rows_path.open("w", encoding="utf-8") as handle:
-        for index, task in enumerate(asyncio.as_completed(jobs), 1):
-            row = await task
-            rows.append(row)
-            handle.write(json.dumps(row) + "\n")
-            if index % 100 == 0:
-                print(f"[{tag}] answered {index}/{len(jobs)}", file=sys.stderr)
+        try:
+            for index, task in enumerate(asyncio.as_completed([guarded(j, errors) for j in jobs]), 1):
+                row = await task
+                if row is not None:
+                    rows.append(row)
+                    handle.write(json.dumps(row) + "\n")
+                    handle.flush()
+                if index % 100 == 0:
+                    print(f"[{tag}] answered {index}/{len(jobs)}", file=sys.stderr)
+        except OutOfCredit as exc:
+            stopped = f"stopped early, out of API credit: {exc}"
+            print(f"[{tag}] {stopped}", file=sys.stderr)
 
     by_cat: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in rows:
@@ -323,6 +346,10 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
         "judgeModel": args.judge_model,
         "k": args.k,
         "autoDream": args.auto_dream if args.system == "memdream" else None,
+        "complete": not stopped and not errors and len(rows) == len(jobs),
+        "questionsPlanned": len(jobs),
+        "questionErrors": len(errors),
+        "stopped": stopped or None,
         "overall": score(rows),
         "byCategory": {name: score(by_cat[name]) for name in CATEGORIES.values() if by_cat[name]},
         "meanContextChars": round(sum(r["contextChars"] for r in rows) / max(1, len(rows))),
@@ -361,6 +388,11 @@ def main() -> int:
     parser.add_argument("--judge-model", default="gpt-4o-mini")
     parser.add_argument("--no-auto-dream", dest="auto_dream", action="store_false")
     parser.add_argument("--concurrency", type=int, default=16)
+    parser.add_argument("--database", default="memory",
+                        help='"memory", or a MongoDB/PostgreSQL URL so ingestion survives a crash')
+    parser.add_argument("--vector", default="memory", help='"memory" or e.g. "faiss:./eval/state/x"')
+    parser.add_argument("--reuse", action="store_true",
+                        help="skip ingestion; answer from memories already in --database")
     parser.add_argument("--out", default="eval/results")
     parser.add_argument("--tag", help="name for the output files")
     args = parser.parse_args()

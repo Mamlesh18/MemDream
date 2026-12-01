@@ -50,6 +50,30 @@ def load_openai_key() -> str:
     return key
 
 
+def out_of_credit(exc: BaseException) -> bool:
+    """True for the errors no amount of retrying fixes."""
+    text = str(exc)
+    return "insufficient_quota" in text or "credit_balance_exhausted" in text
+
+
+class OutOfCredit(RuntimeError):
+    """Raised to stop a run cleanly once the API account has no credit left."""
+
+
+async def guarded(job, errors: list[str]):
+    """Run one question; a failure becomes a recorded error, not a dead run.
+
+    Running out of credit is the exception: every later question would fail
+    too, so it stops the run (rows already written stay on disk)."""
+    try:
+        return await job
+    except Exception as exc:  # noqa: BLE001
+        if out_of_credit(exc) or out_of_credit(exc.__cause__ or exc):
+            raise OutOfCredit(str(exc)[:300]) from exc
+        errors.append(str(exc)[:200])
+        return None
+
+
 @dataclass
 class Usage:
     """Token spend per model, so a run can say what it cost."""
@@ -95,7 +119,7 @@ class Models:
         kwargs: dict[str, Any] = {}
         if json_mode:
             kwargs["response_format"] = {"type": "json_object"}
-        for attempt in range(6):
+        for attempt in range(12):
             try:
                 async with self.gate:
                     response = await self.client.chat.completions.create(
@@ -109,11 +133,22 @@ class Models:
                     self.usage.add(model, response.usage.prompt_tokens,
                                    response.usage.completion_tokens)
                 return response.choices[0].message.content or ""
-            except Exception:  # noqa: BLE001 - rate limits and transient errors
-                if attempt == 5:
+            except Exception as exc:  # noqa: BLE001 - rate limits and transient errors
+                if out_of_credit(exc) or attempt == 11:
                     raise
-                await asyncio.sleep(2 ** attempt)
+                await asyncio.sleep(min(60, 2 ** attempt))
         return ""
+
+    async def preflight(self) -> None:
+        """One tiny call, so a run with no credit fails in seconds, not after an
+        hour of paid ingestion."""
+        try:
+            await self.client.chat.completions.create(
+                model=self.answer_model, max_tokens=1,
+                messages=[{"role": "user", "content": "ok"}],
+            )
+        except Exception as exc:  # noqa: BLE001
+            raise SystemExit(f"OpenAI preflight failed, nothing was spent: {str(exc)[:300]}") from exc
 
     async def embed(self, texts: list[str], model: str = "text-embedding-3-small") -> list[list[float]]:
         vectors: list[list[float]] = []

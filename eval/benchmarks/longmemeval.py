@@ -31,7 +31,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from eval.benchmarks.common import DATA_DIR, Models, Timer, load_openai_key, percentile
+from eval.benchmarks.common import (
+    DATA_DIR,
+    Models,
+    OutOfCredit,
+    Timer,
+    guarded,
+    load_openai_key,
+    percentile,
+)
 
 URL = "https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/resolve/main/longmemeval_oracle.json"
 
@@ -104,8 +112,8 @@ class MemDreamSystem:
             prompts=str(Path(__file__).resolve().parents[2] / "prompts"),
             llm=f"openai:{args.memory_model}",
             embeddings="openai:text-embedding-3-small",
-            database="memory",
-            vector="memory",
+            database=args.database,
+            vector=args.vector,
             domain=DOMAIN,
             auto_dream=args.auto_dream,
         )
@@ -114,6 +122,7 @@ class MemDreamSystem:
         self.add_ms: list[float] = []
         self.search_ms: list[float] = []
         self.scopes: list[str] = []
+        self.reuse = args.reuse
 
     async def _ingest_item(self, item: dict[str, Any]) -> None:
         user_id = item["question_id"]
@@ -144,6 +153,9 @@ class MemDreamSystem:
 
     async def ingest(self, items: list[dict[str, Any]]) -> None:
         await self.mem.start()
+        if self.reuse:
+            self.scopes = [item["question_id"] for item in items]
+            return
         done = 0
 
         async def tracked(item: dict[str, Any]) -> None:
@@ -226,6 +238,7 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
 
     models = Models(answer_model=args.answer_model, judge_model=args.judge_model,
                     concurrency=args.concurrency)
+    await models.preflight()
     system = SYSTEMS[args.system](args, models)
     tag = args.tag or args.system
     out_dir = Path(args.out)
@@ -248,13 +261,22 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
                 "correct": correct, "contextChars": len(context)}
 
     rows: list[dict[str, Any]] = []
+    errors: list[str] = []
+    stopped = ""
     with (out_dir / f"longmemeval-{tag}.jsonl").open("w", encoding="utf-8") as handle:
-        for index, task in enumerate(asyncio.as_completed([one(i) for i in items]), 1):
-            row = await task
-            rows.append(row)
-            handle.write(json.dumps(row) + "\n")
-            if index % 100 == 0:
-                print(f"[{tag}] answered {index}/{len(items)}", file=sys.stderr)
+        try:
+            jobs = [guarded(one(i), errors) for i in items]
+            for index, task in enumerate(asyncio.as_completed(jobs), 1):
+                row = await task
+                if row is not None:
+                    rows.append(row)
+                    handle.write(json.dumps(row) + "\n")
+                    handle.flush()
+                if index % 100 == 0:
+                    print(f"[{tag}] answered {index}/{len(items)}", file=sys.stderr)
+        except OutOfCredit as exc:
+            stopped = f"stopped early, out of API credit: {exc}"
+            print(f"[{tag}] {stopped}", file=sys.stderr)
 
     def acc(group: list[dict[str, Any]]) -> dict[str, Any]:
         return {"n": len(group),
@@ -272,6 +294,10 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
         "answerModel": args.answer_model,
         "judgeModel": args.judge_model,
         "k": args.k,
+        "complete": not stopped and not errors and len(rows) == len(items),
+        "questionsPlanned": len(items),
+        "questionErrors": len(errors),
+        "stopped": stopped or None,
         "overall": acc(rows),
         "overallExcludingAssistantRecall": acc([r for r in rows if r["type"] != "single-session-assistant"]),
         "abstention": acc([r for r in rows if r["abstention"]]),
@@ -310,6 +336,11 @@ def main() -> int:
     parser.add_argument("--no-auto-dream", dest="auto_dream", action="store_false")
     parser.add_argument("--concurrency", type=int, default=16)
     parser.add_argument("--ingest-concurrency", type=int, default=24)
+    parser.add_argument("--database", default="memory",
+                        help='"memory", or a MongoDB/PostgreSQL URL so ingestion survives a crash')
+    parser.add_argument("--vector", default="memory", help='"memory" or e.g. "faiss:./eval/state/x"')
+    parser.add_argument("--reuse", action="store_true",
+                        help="skip ingestion; answer from memories already in --database")
     parser.add_argument("--out", default="eval/results")
     parser.add_argument("--tag")
     args = parser.parse_args()
