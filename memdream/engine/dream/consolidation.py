@@ -15,7 +15,7 @@ gone-forever row.
 
 ## What this pass does today
 
-One thing, and it needs no model and no judgement: **a memory whose validity
+One thing, and it needs no model and no judgment: **a memory whose validity
 window has closed is provably no longer true.** When Dream supersedes a fact it
 sets `validUntil` on the old row; extraction sets it directly for anything the
 user bounded themselves ("I'm on leave until Friday"). Once that instant passes,
@@ -29,7 +29,7 @@ That is free to find and unambiguous to act on, which is why it ships first.
 Decay on disuse — retiring what nothing has recalled — is implemented here but
 **disabled by default**, and it should stay that way until you have watched it.
 
-A closed validity window is a *fact*. Disuse is a *judgement*, and a judgement
+A closed validity window is a *fact*. Disuse is a *judgment*, and a judgment
 needs evidence. The evidence is `lastRecalledAt`, which only starts accumulating
 the day recall tracking is switched on — before that every row reads
 `null`, which is indistinguishable from "nothing has ever wanted this". Enable
@@ -187,7 +187,7 @@ class ConsolidationEngine:
                 result.protected.append(memory.memory_id)
                 continue
 
-            # A closed validity window is a fact; disuse is a judgement. They
+            # A closed validity window is a fact; disuse is a judgment. They
             # are counted apart so the log can say which rule fired, and so
             # turning decay on can be evaluated without the lapsed count
             # muddying the numbers.
