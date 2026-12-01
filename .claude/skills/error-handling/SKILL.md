@@ -42,8 +42,8 @@ async findThing(id: string): Promise<ThingDocument | null> {
 ```
 
 **Throw or return null?**
-- Return `null` for an expected absence: not found, a reply that isn't a broadcast, a missing optional config. Say so in the JSDoc.
-- Treat an Azure 404 as absence, not failure: `if (error?.statusCode === 404 || error?.code === 'ResourceNotFound') return null;` with no error log.
+- Return `null` for an expected absense: not found, a reply that isn't a broadcast, a missing optional config. Say so in the JSDoc.
+- Treat an Azure 404 as absense, not failure: `if (error?.statusCode === 404 || error?.code === 'ResourceNotFound') return null;` with no error log.
 - Throw when the caller's result would be wrong without the value: DB down, provider rejected the send, invariant broken.
 - Never `catch {}` with an empty body. If ignoring really is correct, write a comment explaining why.
 
