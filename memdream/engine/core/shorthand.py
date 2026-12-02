@@ -50,6 +50,7 @@ LLM_MODEL_FIELD: dict[str, str] = {
     "ollama": "openai_chat_model",
     "together": "openai_chat_model",
     "fireworks": "openai_chat_model",
+    "openrouter": "openai_chat_model",
     "openai_compatible": "openai_chat_model",
     "azure_openai": "azure_openai_chat_deployment",
     "gemini": "gemini_chat_model",

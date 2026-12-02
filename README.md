@@ -299,7 +299,7 @@ MemDream(
 
 | Piece | Options | Key from |
 |---|---|---|
-| LLM | OpenAI · Azure OpenAI · Anthropic · Gemini · Ollama · Together · Fireworks · any OpenAI-compatible endpoint | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`, `AZURE_OPENAI_*` |
+| LLM | OpenAI · Azure OpenAI · Anthropic · Gemini · Ollama · Together · Fireworks · OpenRouter · any OpenAI-compatible endpoint | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`, `OPENROUTER_API_KEY`, `AZURE_OPENAI_*` |
 | Embeddings | OpenAI · Azure OpenAI · Gemini · Ollama · any OpenAI-compatible endpoint | same |
 | Database | `memory` (no server, for trying it) · MongoDB · PostgreSQL | — |
 | Vector index | FAISS (default, local files) · in-memory · Qdrant · pgvector · Chroma · Pinecone · Milvus · Azure AI Search | — |

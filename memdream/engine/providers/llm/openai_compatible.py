@@ -65,6 +65,11 @@ PRESETS: dict[str, Preset] = {
         chat_model="accounts/fireworks/models/llama-v3p3-70b-instruct",
         api_key_env="FIREWORKS_API_KEY",
     ),
+    "openrouter": Preset(
+        base_url="https://openrouter.ai/api/v1",
+        chat_model="openai/gpt-4o-mini",
+        api_key_env="OPENROUTER_API_KEY",
+    ),
     # Escape hatch: bring your own endpoint. Everything must be configured.
     "openai_compatible": Preset(
         base_url="", chat_model="", api_key_env=None, requires_key=False

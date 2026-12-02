@@ -558,7 +558,7 @@ class Settings(BaseSettings):
     # do chat but not embeddings (Anthropic, Fireworks), so "Claude for chat,
     # OpenAI for embeddings" is a normal and common pairing.
     llm_provider: Literal[
-        "azure_openai", "openai", "ollama", "together", "fireworks",
+        "azure_openai", "openai", "ollama", "together", "fireworks", "openrouter",
         "openai_compatible", "gemini", "anthropic", "fake",
     ] = "azure_openai"
     embedding_provider: Literal[
