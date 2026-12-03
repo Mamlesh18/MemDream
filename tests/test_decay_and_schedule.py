@@ -194,7 +194,7 @@ async def test_pattern_evidence_survives_decay_too(decaying, container, scope):
 
 
 async def test_lapsed_and_decayed_are_counted_apart(decaying, container, scope):
-    """A closed validity window is a fact; disuse is a judgement. Mixing the
+    """A closed validity window is a fact; disuse is a judgment. Mixing the
     counts would make it impossible to evaluate turning decay on."""
     lapsed = await _store(
         container, scope, "User is on leave this week.",
