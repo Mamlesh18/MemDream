@@ -202,7 +202,7 @@ parallel pass would create.
 
 ### What is deterministic
 
-The LLM is used for extraction, the ADD/SUPERSEDE/MERGE/NOOP judgement,
+The LLM is used for extraction, the ADD/SUPERSEDE/MERGE/NOOP judgment,
 canonical text generation, and synthesis. Everything else is code: filtering,
 authorisation, tenant isolation, vector search, ranking, validation, state
 transitions, idempotency, job management.
