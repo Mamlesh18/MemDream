@@ -7,7 +7,7 @@ decay thresholds set against a week of data would be guesses. The tests here
 check that the signal is recorded accurately and, more importantly, that
 recording it does not disturb anything else.
 
-**Phase 1 — lapsed expiry.** The one rule that needs no model and no judgement:
+**Phase 1 — lapsed expiry.** The one rule that needs no model and no judgment:
 a memory whose validity window has closed is not stale or unpopular, it is
 *false*. Everything else about decay is deferred until there is data to set it
 against.
