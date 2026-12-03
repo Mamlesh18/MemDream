@@ -190,7 +190,8 @@ mem = MemDream(
 | `prompts` | a directory path, or `{name: text}` | `prompts_dir` or inline prompts |
 
 Providers: `openai`, `azure`, `gemini`, `anthropic` (chat only),
-`ollama`, `together`, `fireworks`, `openai_compatible`, `fake`. Vector stores:
+`ollama`, `together`, `fireworks`, `openrouter` (chat only), `openai_compatible`,
+`fake`. Vector stores:
 `faiss`, `memory`, `qdrant`, `pgvector`, `chroma`, `pinecone`, `milvus`,
 `azure_search`. A name nobody has is an error, not a silent fallback — as is a
 misspelt keyword.

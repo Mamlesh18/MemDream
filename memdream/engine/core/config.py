@@ -628,7 +628,7 @@ class Settings(BaseSettings):
 
     # --- OpenAI-compatible endpoints -------------------------------------- #
     #
-    # Shared by openai / ollama / together / fireworks. Leave blank to
+    # Shared by openai / ollama / together / fireworks / openrouter. Leave blank to
     # accept the preset for the chosen provider; set to override. The
     # unprefixed OPENAI_API_KEY is also read, since that is what everyone
     # already has exported.

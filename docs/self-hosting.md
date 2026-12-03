@@ -189,7 +189,7 @@ embeddings.
 
 | Variable | Values |
 |---|---|
-| `DREAM_LLM_PROVIDER` | `azure_openai`, `openai`, `gemini`, `anthropic`, `ollama`, `together`, `fireworks`, `openai_compatible`, `fake` |
+| `DREAM_LLM_PROVIDER` | `azure_openai`, `openai`, `gemini`, `anthropic`, `ollama`, `together`, `fireworks`, `openrouter`, `openai_compatible`, `fake` |
 | `DREAM_EMBEDDING_PROVIDER` | `azure_openai`, `openai`, `gemini`, `ollama`, `openai_compatible`, `fake` |
 
 `fake` is a deterministic offline provider for tests and demos.
