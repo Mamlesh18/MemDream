@@ -41,6 +41,7 @@ def _settings(**overrides) -> Settings:
         ("ollama", "localhost:11434"),
         ("together", "api.together.xyz"),
         ("fireworks", "api.fireworks.ai"),
+        ("openrouter", "openrouter.ai"),
     ],
 )
 async def test_each_named_provider_resolves_to_its_endpoint(provider, expected_host):

@@ -266,6 +266,8 @@ async def test_ready_reports_which_prompts_are_in_force(container):
          {"llm_provider": "gemini", "gemini_chat_model": "gemini-2.0-flash"}),
         ({"llm": "ollama:llama3.2"},
          {"llm_provider": "ollama", "openai_chat_model": "llama3.2"}),
+        ({"llm": "openrouter:openai/gpt-4o-mini"},
+         {"llm_provider": "openrouter", "openai_chat_model": "openai/gpt-4o-mini"}),
         ({"llm": "fake"}, {"llm_provider": "fake"}),
         ({"embeddings": "openai:text-embedding-3-small"},
          {"embedding_provider": "openai", "openai_embedding_model": "text-embedding-3-small"}),
