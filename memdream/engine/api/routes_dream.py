@@ -69,7 +69,7 @@ async def run_consolidation(
     * **lapsed** — the validity window has closed, so the memory is not stale,
       it is *false*. Deterministic, no model, no embedding, always applied.
     * **decayed** — nothing has recalled it inside the window. That is a
-      judgement rather than a fact, so it is off unless asked for, and needs an
+      judgment rather than a fact, so it is off unless asked for, and needs an
       epoch before it can fire at all.
 
     Nothing is deleted either way. Retiring means a status change to `expired`:
