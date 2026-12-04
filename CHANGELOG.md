@@ -13,6 +13,11 @@ pip install memdream==0.1.1
 
 ## [Unreleased]
 
+### Added
+
+- OpenRouter as an LLM provider: `llm="openrouter:<model>"` with
+  `OPENROUTER_API_KEY` ([#29](https://github.com/Mamlesh18/MemDream/pull/29)).
+
 ## [0.1.1] - 2026-11-23
 
 First release on PyPI: `pip install memdream`. No API changes from 0.1.0.
