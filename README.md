@@ -445,6 +445,7 @@ the REST endpoints: [`docs/self-hosting.md`](https://github.com/Mamlesh18/MemDre
 | [`docs/architecture.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/architecture.md) | Why each design decision went the way it did |
 | [`docs/self-hosting.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/self-hosting.md) · [`docs/api.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/api.md) | The optional HTTP service |
 | [`CONTRIBUTING.md`](https://github.com/Mamlesh18/MemDream/blob/main/CONTRIBUTING.md) | How to contribute |
+| [`docs/troubleshooting.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/troubleshooting.md) | Common first-run errors and fixes |
 
 ---
 
