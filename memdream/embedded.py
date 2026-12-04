@@ -2,7 +2,8 @@
 
     from memdream import MemDream
 
-    mem = MemDream(user_id="alice")
+    mem = MemDream(user_id="alice", instructions="A travel assistant. Remember "
+                   "home city, seat and meal preferences, and loyalty programmes.")
     mem.add("I moved to Bangalore last month.")
     print(mem.search("where do they live?").as_context())
 
@@ -116,16 +117,24 @@ class AsyncMemDream:
         container: DreamContainer | None = None,
         database: Any = None,
         auto_dream: bool = True,
+        instructions: str | None = None,
         **overrides: Any,
     ) -> None:
         """Scope defaults are set once here and omitted from every call.
+
+            instructions  **required**: what is worth remembering in your
+                        product, in your own words — what to remember, what to
+                        ignore, an example or two. MemDream adds it to its
+                        built-in rules for every step. Optional only when you
+                        supply every prompt yourself through `prompts=`
 
         Configuration comes from the environment unless you say otherwise:
 
             llm         "openai:gpt-4o-mini", "azure:gpt-4o", "anthropic:claude-sonnet-4-5"
             embeddings  "openai:text-embedding-3-small", optionally ":dimensions"
             vector      "faiss:./data/faiss", "qdrant:http://localhost:6333", "memory"
-            prompts     a directory of prompt files, or {"extraction": "..."}
+            prompts     replace the built-in rules for a step: {"extraction": "..."},
+                        or a directory of prompt files
             database    "mongodb://...", "postgresql://...", or "memory" for an
                         in-process store that needs no server (and keeps
                         nothing after the process exits). An already-connected
@@ -166,12 +175,35 @@ class AsyncMemDream:
         self._auto_dream = auto_dream
         self._built_database: Any = None
 
+        if instructions is not None:
+            overrides = {**overrides, "instructions": instructions}
+
         self._settings = settings
         self._overrides = overrides
         self._database = database
         self._container = container
         # Adopted containers belong to their owner; ours are ours to close.
         self._owns_container = container is None
+
+        # Resolved now, not on first use: a missing `instructions` is a mistake
+        # in the constructor call, and should fail on that line rather than on
+        # the first `add()` somewhere else. Building settings and reading the
+        # prompts opens no connections.
+        self._prompt_library: Any = None
+        if container is None:
+            # Quiet by default: a library should not print INFO lines into the
+            # program that imported it. `log_level="INFO"` turns them on.
+            from memdream.engine.core.logging import configure_library_logging
+            from memdream.engine.core.prompts import PromptLibrary
+
+            configure_library_logging(
+                overrides.get("log_level")
+                or (settings.log_level if settings else None)
+                or "WARNING"
+            )
+
+            self._settings = self._resolve_settings()
+            self._prompt_library = PromptLibrary.from_settings(self._settings)
 
         self._defaults = {
             "user_id": user_id,
@@ -203,30 +235,8 @@ class AsyncMemDream:
         async with self._lock:
             if self._container is None:
                 from memdream.engine.container import DreamContainer
-                from memdream.engine.core.config import Settings, get_settings
-                from memdream.engine.core.shorthand import expand
-
-                # `llm="openai:gpt-4o-mini"` and friends become the settings
-                # fields that provider actually reads; everything else passes
-                # through untouched.
-                overrides = expand(self._overrides)
-
-                # Quiet by default: a library should not print INFO lines into
-                # the program that imported it. `log_level="INFO"` turns them on.
-                if self._owns_container:
-                    from memdream.engine.core.logging import configure_library_logging
-
-                    configure_library_logging(
-                        self._overrides.get("log_level")
-                        or (self._settings.log_level if self._settings else None)
-                        or "WARNING"
-                    )
 
                 settings = self._settings
-                if settings is None:
-                    settings = Settings(**overrides) if overrides else get_settings()
-                elif overrides:
-                    settings = settings.model_copy(update=overrides)
 
                 database = self._database
                 if self._in_memory:
@@ -254,6 +264,31 @@ class AsyncMemDream:
 
                 self._container = container
         return self._container
+
+    def _resolve_settings(self) -> Settings:
+        from memdream.engine.core.config import Settings, get_settings
+        from memdream.engine.core.shorthand import expand
+
+        # `llm="openai:gpt-4o-mini"` and friends become the settings fields that
+        # provider actually reads; everything else passes through untouched.
+        overrides = expand(self._overrides)
+        settings = self._settings
+        if settings is None:
+            return Settings(**overrides) if overrides else get_settings()
+        return settings.model_copy(update=overrides) if overrides else settings
+
+    @property
+    def prompts(self) -> dict[str, str]:
+        """Each step's prompt exactly as it is sent to the model, with your
+        instructions in place. The JSON output contract MemDream appends at call
+        time is not included."""
+        library = self._prompt_library
+        if library is None:
+            library = self.container.prompts
+        from memdream.engine.core.prompts import required_prompts
+
+        settings = self._settings or self.container.settings
+        return library.rendered(required_prompts(settings))
 
     async def close(self) -> None:
         if self._container is not None and self._owns_container:
@@ -391,6 +426,73 @@ class AsyncMemDream:
                     for result in outcome.results
                 ],
                 "extractedCount": outcome.extracted_count,
+            }
+        )
+
+    async def preview(
+        self,
+        prompt: str,
+        *,
+        timestamp: datetime | None = None,
+        **scope_kwargs: Any,
+    ) -> AddResult:
+        """What `add(prompt)` would remember, without storing anything.
+
+        Runs the same extraction and the same ADD / SUPERSEDE / MERGE / NOOP
+        decision against this user's current memories, with your instructions,
+        and returns the same `AddResult` — but writes nothing: no memory, no
+        audit row. Use it to try instructions before you ship them:
+
+            for fact in mem.preview("I'm allergic to penicillin").results:
+                print(fact.action, fact.content, "-", fact.reason)
+
+        Model calls are made, so it costs what an `add` costs. `memory_id` is
+        always None, since nothing was written.
+        """
+        if not prompt or len(prompt) > 20000:
+            from memdream.exceptions import DreamValidationError
+
+            raise DreamValidationError(
+                "prompt must be between 1 and 20000 characters",
+                status_code=422,
+                code="validation_error",
+            )
+
+        container = await self.start()
+        scope = await self._scope(scope_kwargs)
+        decisions, reason = await container.memory_service.preview(
+            scope, prompt, timestamp=timestamp
+        )
+
+        results = []
+        for candidate, decision in decisions:
+            action = decision.action.value
+            results.append(
+                {
+                    "action": action,
+                    "memoryId": None,
+                    "content": (
+                        decision.proposal.content
+                        if decision.proposal is not None and action != "NOOP"
+                        else candidate.content
+                    ),
+                    "reason": decision.reason,
+                    "supersededMemoryIds": decision.target_ids if action == "SUPERSEDE" else [],
+                    "mergedMemoryIds": decision.target_ids if action == "MERGE" else [],
+                }
+            )
+        order = {"SUPERSEDE": 0, "MERGE": 1, "ADD": 2, "NOOP": 3}
+        primary = min(results, key=lambda r: order[r["action"]]) if results else None
+        return AddResult.from_dict(
+            {
+                "action": primary["action"] if primary else "NOOP",
+                "memoryId": None,
+                "supersededMemoryIds": primary["supersededMemoryIds"] if primary else [],
+                "mergedMemoryIds": primary["mergedMemoryIds"] if primary else [],
+                "results": results
+                or [{"action": "NOOP", "memoryId": None, "content": None,
+                     "reason": reason or "nothing worth remembering in this message"}],
+                "extractedCount": len(results),
             }
         )
 
@@ -859,6 +961,7 @@ class MemDream:
     #: is a visible omission rather than a silent behavioural difference.
     _WRAPPED = (
         "add",
+        "preview",
         "create",
         "update",
         "forget",
@@ -898,6 +1001,11 @@ class MemDream:
     def container(self) -> DreamContainer:
         """The wired container, for anything the facade does not cover."""
         return self._async.container
+
+    @property
+    def prompts(self) -> dict[str, str]:
+        """Each step's prompt exactly as sent to the model, instructions included."""
+        return self._async.prompts
 
     def close(self) -> None:
         try:

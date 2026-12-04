@@ -11,7 +11,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/Mamlesh18/MemDream/blob/main/CONTRIBUTING.md)
 
-[Install](#install) · [Quick start](#quick-start) · [The whole API](#the-whole-api) · [Dream](#dream-runs-on-its-own) · [Your prompts](#write-your-own-prompts) · [How it works](#how-it-works)
+[Install](#install) · [Quick start](#quick-start) · [The whole API](#the-whole-api) · [Dream](#dream-runs-on-its-own) · [Instructions](#tell-it-what-to-remember) · [How it works](#how-it-works)
 
 </div>
 
@@ -28,8 +28,9 @@ until the user contradicts themselves. Tell it *"I live in Chennai"*, then later
 *"I moved to Bangalore"*, and a plain vector store now holds **both** — and
 answers with whichever is worded closer to the question.
 
-MemDream reasons about every new fact against what it already knows, using
-**prompts you write**, and one of four things happens:
+MemDream reasons about every new fact against what it already knows, guided by
+**instructions you write** about what matters in your product, and one of four
+things happens:
 
 | | When | What happens to the old memory |
 |---|---|---|
@@ -67,28 +68,24 @@ Python 3.10+. OpenAI, Azure OpenAI, Ollama, Together and Fireworks need no extra
 
 ## Quick start
 
-**1. Get the starter prompts.** MemDream decides *how* to remember; your prompts
-decide *what* is worth remembering for your product. Copy the starter set and
-edit it later:
-
-```bash
-python -m memdream prompts ./prompts
-```
-
-**2. Set your model key** in the environment (keys never go in code):
+**1. Set your model key** in the environment (keys never go in code):
 
 ```bash
 export OPENAI_API_KEY=sk-...
 ```
 
-**3. Use it:**
+**2. Use it.** MemDream decides *how* to remember; `instructions` (required)
+tell it *what* is worth remembering in your product:
 
 ```python
 from memdream import MemDream
 
 mem = MemDream(
     user_id="alice",                          # whose memory this is
-    prompts="./prompts",
+    instructions="""
+    A travel assistant. Remember: home city, seat and meal preferences,
+    loyalty programmes. Ignore: payment details, small talk.
+    """,
     llm="openai:gpt-4o-mini",
     embeddings="openai:text-embedding-3-small",
     database="memory",                        # no database needed to try it
@@ -106,7 +103,7 @@ process exits — ideal for trying MemDream and for tests. For real use, point i
 at MongoDB or PostgreSQL and nothing else changes:
 
 ```python
-mem = MemDream(user_id="alice", prompts="./prompts",
+mem = MemDream(user_id="alice", instructions=INSTRUCTIONS,
                llm="openai:gpt-4o-mini", embeddings="openai:text-embedding-3-small",
                database="mongodb://localhost:27017/memdream")
 # or database="postgresql://user:pass@localhost/memdream"
@@ -125,10 +122,12 @@ constructor; pass `user_id=...` on any call to act for someone else.
 ### Remember
 
 ```python
-result = mem.add("I'm vegetarian and I work at Acme.")   # your prompts decide what to keep
+result = mem.add("I'm vegetarian and I work at Acme.")   # your instructions decide what to keep
 result.action                  # "ADD" | "SUPERSEDE" | "MERGE" | "NOOP"
 result.memory_id               # the memory written or kept
 result.superseded_memory_ids   # what it replaced, if anything
+
+mem.preview("I'm vegan now.")  # the same result, but nothing is stored
 ```
 
 ### Recall
@@ -222,63 +221,45 @@ Every threshold above is configurable — see [`config/dream.yaml`](https://gith
 
 ---
 
-## Write your own prompts
+## Tell it what to remember
 
-**MemDream ships no built-in prompts.** The engine knows *how* to extract facts,
-decide between adding and superseding, find patterns and compact old memories.
-What to **say** to the model is yours, because it depends on your product — a
-memory layer for a restaurant, a bank and a support desk should remember
-different things.
+`instructions` is the one required argument. Write it in code, in plain words:
+what your product is, what to remember, what to ignore, and an example or two.
 
-```bash
-python -m memdream prompts ./prompts     # a working set, yours to edit
+```python
+mem = MemDream(
+    user_id="alice",
+    instructions="""
+    A dental clinic's booking assistant.
+    Remember: appointments, allergies, preferred dentist, anxiety about treatment.
+    Ignore: payment details, insurance numbers, small talk.
+    Example: "I'm allergic to penicillin" -> "User is allergic to penicillin."
+    """,
+    ...
+)
 ```
 
-```
-extraction.md   what is worth remembering at all    ← tune this first
-decision.md     ADD / SUPERSEDE / MERGE / NOOP for one fact
-supersede.md    SUPERSEDE or NOOP        ┐ staged decision mode only
-merge.md        MERGE or NOOP            ┘
-synthesis.md    what patterns matter
-compaction.md   how to fold a crowd of old memories into one summary
-```
+MemDream asks the model several questions: what facts a message holds, whether
+each is new, an update or a duplicate, and what patterns appear over time. It
+has built-in, tested rules for *how* to answer each one. Your instructions,
+the *what*, are added to every one of them.
 
-The smallest working set is two files: `extraction` and `decision`. Synthesis and
-compaction prompts are needed only when those are enabled. If a required prompt
-is missing, MemDream refuses to start and tells you which one. Prompts can also
-be passed inline: `MemDream(prompts={"extraction": "...", "decision": "..."})`.
+**Try it before you ship it.** `preview()` shows what would be stored and why,
+and stores nothing:
 
-### What you write, and what MemDream handles
+```python
+for fact in mem.preview("I'm allergic to penicillin. Mornings suit me best.").results:
+    print(fact.action, "|", fact.content, "|", fact.reason)
 
-| Layer | Example | Who owns it |
-|---|---|---|
-| **Contract** | the output JSON shape | **MemDream** — appended to your prompt and validated on the way back, so you never write it |
-| **Safety** | never invent ids, preserve history, lose no detail in a merge | **Shared** — the code enforces these anyway, and the starter prompts ask for them |
-| **Domain** | what matters in your product, what to ignore, worked examples | **You** |
-
-### Tuning for your use case
-
-Start with `prompts/extraction.md`. The whole file is the prompt — no front
-matter, no special syntax:
-
-```markdown
-Extract durable facts about the user from one message.{domain}
-
-Remember: symptoms, medications, allergies, appointment preferences, providers.
-Ignore: insurance claim numbers, payment details, small talk.
-
-One fact per memory, third person about "User", self-contained months later.
-
-"I have been getting headaches every morning for two weeks"
-  -> "User has experienced morning headaches for two weeks." (symptom)
+print(mem.prompts["extraction"])   # the exact text sent to the model
 ```
 
-**Worked examples move behaviour more than instructions do.** Two or three
-input → output pairs are worth a paragraph of prose. `{domain}` is replaced with
-your `DREAM_DOMAIN` sentence.
+**Need full control of one step?** Replace its prompt and keep the rest:
+`MemDream(instructions=..., prompts={"extraction": MY_PROMPT})`.
+`python -m memdream prompts ./prompts` copies the built-in prompts out to start
+from.
 
-Full guide — what each prompt receives, what it must return, how to test a
-change: [`docs/prompts.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/prompts.md).
+Full guide: [`docs/prompts.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/prompts.md).
 
 ---
 
@@ -293,7 +274,7 @@ MemDream(
     embeddings="openai:text-embedding-3-small", # or "gemini:...", "ollama:...", "azure:..."
     database="postgresql://localhost/memdream", # or "mongodb://...", or "memory"
     vector="faiss:./data/faiss",                # the default; or "qdrant:http://...", "memory", ...
-    prompts="./prompts",
+    instructions=INSTRUCTIONS,
 )
 ```
 

@@ -1,41 +1,36 @@
 """MemDream's command line.
 
-    python -m memdream prompts ./prompts      copy the starter prompts to edit
+    python -m memdream prompts ./prompts      copy the built-in prompts to read or edit
     python -m memdream prompts --list         show what each prompt decides
 
-MemDream ships no prompts: every deployment writes its own, because what is
-worth remembering depends on the product. That makes "where do I start?" the
-first question anyone has, and this is the answer — a set of working prompts,
-copied into your project, yours to edit.
-
-They are templates, not defaults. Nothing loads them until you point
-`DREAM_PROMPTS_DIR` (or `MemDream(prompts=...)`) at the directory.
+You do not need these files to use MemDream: pass `instructions="..."` and the
+built-in rules are used for every step. Copy them out when you want to see
+exactly what is sent to the model, or to replace one step's rules with your
+own (`MemDream(prompts={"extraction": "..."})` or `prompts="./prompts"`).
 """
 
 from __future__ import annotations
 
 import argparse
-import shutil
 import sys
 from pathlib import Path
 
-#: Copied verbatim from the repository into the wheel at build time.
-TEMPLATE_PACKAGE_DIR = Path(__file__).resolve().parent / "templates" / "prompts"
-#: Running from a checkout, where the templates are still at the repo root.
-TEMPLATE_REPO_DIR = Path(__file__).resolve().parent.parent / "prompts"
-
 
 def template_dir() -> Path:
-    for candidate in (TEMPLATE_PACKAGE_DIR, TEMPLATE_REPO_DIR):
-        if candidate.is_dir() and any(candidate.glob("*.md")):
-            return candidate
-    raise SystemExit(
-        "Starter prompts are not bundled with this install. Copy them from\n"
-        "https://github.com/Mamlesh18/MemDream/tree/main/prompts"
-    )
+    from memdream.engine.core.prompts import builtin_dir
+
+    found = builtin_dir()
+    if found is None:
+        raise SystemExit(
+            "The built-in prompts are not bundled with this install. Copy them from\n"
+            "https://github.com/Mamlesh18/MemDream/tree/main/prompts"
+        )
+    return found
 
 
 def copy_prompts(target: Path, *, force: bool = False) -> int:
+    import shutil
+
     source = template_dir()
     target.mkdir(parents=True, exist_ok=True)
 
@@ -92,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="memdream", description=__doc__.split("\n")[0])
     subcommands = parser.add_subparsers(dest="command", required=True)
 
-    prompts = subcommands.add_parser("prompts", help="copy the starter prompts")
+    prompts = subcommands.add_parser("prompts", help="copy the built-in prompts")
     prompts.add_argument("directory", nargs="?", default="./prompts",
                          help="where to copy them (default: ./prompts)")
     prompts.add_argument("--force", action="store_true", help="overwrite existing files")

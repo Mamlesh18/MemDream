@@ -707,16 +707,27 @@ class Settings(BaseSettings):
     #     delivery details, dietary needs, dislikes, and usual orders per meal."
     domain: str = Field(default="", max_length=400)
 
+    # --- instructions ------------------------------------------------- #
+    #
+    # What is worth remembering in *your* product, in your own words. Required,
+    # unless every prompt is supplied below: MemDream knows how to extract,
+    # decide and find patterns, but not what matters to a clinic versus a bank.
+    #
+    # Given instructions, every step uses MemDream's built-in rules with these
+    # instructions added to them. From the SDK: MemDream(instructions="...").
+    #
+    #     DREAM_INSTRUCTIONS="A dental clinic's booking assistant. Remember
+    #     appointments, allergies and preferred dentist. Ignore payment details."
+    instructions: str = Field(default="", max_length=8000)
+
     # --- prompts ------------------------------------------------------ #
     #
-    # MemDream ships no prompts. The engine knows how to extract, decide and
-    # synthesise; what to say to the model depends on the product, so it is
-    # configuration and a deployment without it does not start.
+    # Optional: replace the built-in rules for one step, or all of them.
     #
     #   DREAM_PROMPTS_DIR=./prompts        a file per prompt
     #   DREAM_PROMPTS__EXTRACTION="..."    one prompt inline, wins over the file
     #
-    # Copy a working starter set with: python -m memdream prompts ./prompts
+    # Copy the built-in set to edit with: python -m memdream prompts ./prompts
     prompts_dir: str = ""
     prompts: dict[str, str] = Field(default_factory=dict)
 

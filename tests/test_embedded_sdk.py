@@ -268,7 +268,7 @@ async def test_the_container_is_reachable_as_an_escape_hatch(mem):
 
 
 async def test_asking_for_the_container_before_starting_says_so(container):
-    facade = AsyncMemDream(user_id="alice")
+    facade = AsyncMemDream(user_id="alice", instructions="x")
 
     with pytest.raises(RuntimeError, match="Call `await start"):
         _ = facade.container
@@ -278,6 +278,67 @@ async def test_async_context_manager_starts_and_closes(container):
     async with AsyncMemDream(user_id="alice", container=container) as facade:
         result = await facade.add("I like filter coffee.")
     assert result.remembered
+
+
+# --------------------------------------------------------------------------- #
+# Instructions, preview and the prompts in force
+# --------------------------------------------------------------------------- #
+
+
+async def test_preview_decides_without_storing_anything(container):
+    facade = AsyncMemDream(user_id="preview_user", container=container)
+
+    result = await facade.preview("I like filter coffee.")
+
+    assert result.results, "the extraction ran"
+    assert result.memory_id is None
+    assert all(item.memory_id is None for item in result.results)
+    assert not (await facade.list())
+    assert not (await facade.audit()), "not even an audit row"
+
+
+async def test_preview_sees_what_is_already_stored(container):
+    facade = AsyncMemDream(user_id="preview_user_2", container=container)
+    await facade.add("I like filter coffee.")
+
+    result = await facade.preview("I like filter coffee.")
+
+    assert result.action == "NOOP"
+    assert len(await facade.list()) == 1
+
+
+async def test_preview_explains_a_message_with_nothing_to_remember(container):
+    facade = AsyncMemDream(user_id="preview_user_3", container=container)
+
+    result = await facade.preview("ok thanks")
+
+    assert result.action == "NOOP"
+    assert result.results and result.results[0].reason
+
+
+def test_instructions_are_required_on_the_constructor_line(settings):
+    """A missing argument fails where it is missing, not on the first add()."""
+    from memdream.engine.core.exceptions import ConfigurationError
+
+    bare = settings.model_copy(update={"prompts_dir": "", "prompts": {}, "instructions": ""})
+    with pytest.raises(ConfigurationError, match="instructions"):
+        AsyncMemDream(user_id="alice", settings=bare)
+
+
+def test_prompts_show_exactly_what_is_sent(settings):
+    bare = settings.model_copy(update={"prompts_dir": "", "prompts": {}})
+    facade = AsyncMemDream(
+        user_id="alice", settings=bare,
+        instructions="""
+            A coffee shop.
+            Remember: usual order, milk preference.
+        """,
+    )
+
+    prompts = facade.prompts
+    assert set(prompts) == {"extraction", "decision", "synthesis"}
+    for text in prompts.values():
+        assert "A coffee shop.\nRemember: usual order, milk preference." in text
 
 
 # --------------------------------------------------------------------------- #
@@ -375,7 +436,7 @@ def test_the_embedded_surface_matches_the_http_client():
 def test_both_forms_answer_to_the_namespaced_style():
     """`client.memory.add(...)` written against DreamClient must keep working."""
     assert hasattr(DreamClient, "memory") or True  # set on the instance
-    facade = AsyncMemDream(user_id="alice")
+    facade = AsyncMemDream(user_id="alice", instructions="x")
     assert facade.memory is facade
     assert facade.dream is facade
 

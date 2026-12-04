@@ -1,10 +1,10 @@
 """Prompts are configuration, and providers have a shorthand.
 
-MemDream ships no prompts: the engine knows *how* to extract, decide and
-synthesise, but what to say to the model depends on the product, so it is
-supplied per deployment. Two things follow, and both are tested here.
+The engine knows *how* to extract, decide and synthesise; what is worth
+remembering depends on the product, so every deployment must say it — as
+`instructions`, added to the built-in rules, or by writing every prompt itself.
 
-**A deployment without prompts must not start.** Not start-and-fail-later: the
+**A deployment that has said neither must not start.** Not start-and-fail-later: the
 failure has to happen while the process is starting, naming every missing prompt
 and how to supply it. A memory layer that boots and then NOOPs every message
 looks like a tuning problem for a long time.
@@ -39,6 +39,7 @@ def _settings(**overrides) -> Settings:
     overrides.setdefault("prompts_dir", "")
     overrides.setdefault("prompts", {})
     overrides.setdefault("domain", "")
+    overrides.setdefault("instructions", "")
     return Settings(env="test", identity_salt="t", _env_file=None, **overrides)
 
 
@@ -47,32 +48,90 @@ def _configured(**overrides) -> Settings:
 
 
 # --------------------------------------------------------------------------- #
-# Nothing is built in
+# Instructions are required; the rules are built in
 # --------------------------------------------------------------------------- #
 
 
-def test_no_prompts_ship_with_the_package():
-    """The point of the whole design: there is no default text to inherit."""
+def test_nothing_starts_without_instructions():
+    """Built-in rules exist, but they are never used on their own: a deployment
+    has to say what matters in its product before anything is remembered."""
     with pytest.raises(ConfigurationError) as exc:
         PromptLibrary.from_settings(_settings())
 
     message = exc.value.message
-    assert "ships no prompts" in message
+    assert "instructions" in message
     for name in ("extraction", "decision"):
         assert name in message
 
 
-def test_the_error_says_every_way_to_fix_it():
+def test_the_error_shows_how_to_fix_it():
     """This message is the first thing a new user sees, so it has to be the
     documentation for the thing it is complaining about."""
     with pytest.raises(ConfigurationError) as exc:
         PromptLibrary.from_settings(_settings())
 
     message = exc.value.message
-    assert "python -m memdream prompts" in message, "the one-command fix"
-    assert "DREAM_PROMPTS_DIR" in message, "the environment variable"
-    assert "MemDream(prompts=" in message, "the SDK argument"
+    assert "instructions=" in message, "the SDK argument, with an example"
+    assert "DREAM_INSTRUCTIONS" in message, "the environment variable"
+    assert "MemDream(prompts=" in message, "the way to write every prompt instead"
     assert "docs/prompts.md" in message, "where the contract is written down"
+
+
+def test_instructions_alone_are_enough():
+    library = PromptLibrary.from_settings(_settings(instructions="A bakery. Remember orders."))
+
+    for name in required_prompts(_settings()):
+        assert library.describe()[name] == "built-in"
+
+
+def test_instructions_reach_every_step():
+    library = PromptLibrary.from_settings(
+        _settings(instructions="Remember allergies.", domain="A dental clinic.")
+    )
+
+    for name in PROMPT_NAMES:
+        text = library.get(name)
+        assert "Remember allergies." in text, name
+        assert "A dental clinic." in text, name
+        assert "{domain}" not in text, name
+
+
+def test_instructions_written_in_indented_code_are_dedented():
+    """The natural way to write them is a triple-quoted string in a call."""
+    library = PromptLibrary.from_settings(_settings(instructions="""
+        A bakery.
+        Remember: usual order.
+    """))
+
+    assert "A bakery.\nRemember: usual order." in library.get("extraction")
+
+
+def test_one_step_can_be_replaced_and_the_rest_stay_built_in():
+    library = PromptLibrary.from_settings(_settings(
+        instructions="A bakery.",
+        prompts={"extraction": "Only remember cake orders.{domain}"},
+    ))
+
+    assert library.describe()["extraction"] == "configuration"
+    assert library.describe()["decision"] == "built-in"
+    assert library.get("extraction").startswith("Only remember cake orders.")
+    assert "A bakery." in library.get("extraction")
+
+
+def test_writing_every_prompt_needs_no_instructions():
+    """Back-compatible with 0.1.1: a full prompt directory still starts."""
+    library = PromptLibrary.from_settings(_configured())
+
+    assert "decision" in library
+
+
+def test_the_built_in_prompts_are_the_repository_templates():
+    library = PromptLibrary.from_settings(_settings(instructions="x"))
+
+    for name in PROMPT_NAMES:
+        template = (TEMPLATES / f"{name}.md").read_text(encoding="utf-8").strip()
+        first_line = template.splitlines()[0].replace("{domain}", "")
+        assert library.get(name).startswith(first_line), name
 
 
 def test_every_missing_prompt_is_named_at_once(container):
@@ -377,7 +436,8 @@ async def test_a_database_connection_string_is_shorthand_too(container):
     must not be mistaken for a store."""
     from memdream import AsyncMemDream
 
-    mem = AsyncMemDream(user_id="alice", database="mongodb://localhost:27017/whatever")
+    mem = AsyncMemDream(user_id="alice", instructions="x",
+                        database="mongodb://localhost:27017/whatever")
 
     assert mem._database is None
     assert mem._overrides["database"] == "mongodb://localhost:27017/whatever"

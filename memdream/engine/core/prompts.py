@@ -1,43 +1,47 @@
-"""The prompts a deployment supplies.
+"""The prompts MemDream sends to the model, and where each comes from.
 
-**MemDream ships no prompts.** The engine knows how to extract, decide,
-supersede, merge, synthesise and compact; what to say to the model is yours,
-because it is the part that depends on your product. A memory layer for a
-restaurant, a bank and a support desk want different things remembered, and a
-built-in prompt would be a default nobody could see and everybody inherits.
+## What a developer writes
 
-So prompts are configuration, loaded here, and a deployment that has not
-supplied them does not start. The error says exactly which are missing and the
-three ways to provide them.
+One thing is required: **instructions** — what is worth remembering in your
+product, in your own words, in code:
 
-## Where they come from
+    MemDream(instructions="A dental clinic's booking assistant. Remember "
+                          "appointments, allergies and preferred dentist. "
+                          "Ignore payment details and small talk.")
+
+MemDream does several jobs with the model — pull facts out of a message, decide
+whether a fact is new, an update or a duplicate, find patterns — and has
+built-in rules for each. Those rules are the *how*; they are generic, measured
+by the eval suites, and rarely worth rewriting. The instructions are the
+*what*, and are added to every step.
+
+Without instructions MemDream does not start, unless you replace every prompt
+yourself: then the prompts *are* your instructions.
+
+## Replacing a step
 
 In order of precedence:
 
-1. ``settings.prompts`` — inline text, keyed by name. From the SDK
-   (``MemDream(prompts={"extraction": "..."})``), from `config/dream.yaml`, or
-   from ``DREAM_PROMPTS__EXTRACTION=...``.
-2. ``settings.prompts_dir`` — a directory of files named after each prompt:
-   ``extraction.md``, ``decision.md``, and so on. The **whole file** is the
-   prompt; there is no front matter and no comment syntax, because anything in
-   the file is sent to the model.
+1. ``settings.prompts`` — inline text, keyed by name:
+   ``MemDream(prompts={"extraction": "..."})`` or ``DREAM_PROMPTS__EXTRACTION``.
+2. ``settings.prompts_dir`` — a directory of files named after each prompt
+   (``extraction.md``, ``decision.md`` ...). The whole file is the prompt.
+3. The built-in rules, used for any step not replaced above — only when
+   instructions are set.
 
-Starter templates live in ``prompts/`` in the repository, and ship inside the
-package so ``python -m memdream prompts ./prompts`` can copy them into a project.
-They are a starting point, not a default: nothing loads them unless you point
-configuration at them.
+The built-in rules live in ``prompts/`` in the repository and ship inside the
+package. ``python -m memdream prompts ./prompts`` copies them out to read or edit.
 
-## Which are required
+## Which steps need a prompt
 
-Only the ones your configuration can actually reach. A deployment with synthesis
-disabled is not asked for a synthesis prompt, and one using the unified decision
-mode is not asked for the staged pair. That keeps the smallest working setup at
-two files.
+Only the ones your configuration can reach: extraction and decision always,
+synthesis while synthesis is on (the default), the staged pair instead of
+decision in staged mode, compaction only when enabled.
 
 ## The one substitution
 
-``{domain}`` anywhere in a prompt is replaced with ``DREAM_DOMAIN`` as a short
-context line, or with nothing when it is unset. It is a plain string replacement
+``{domain}`` anywhere in a prompt is replaced with the deployment's context:
+the ``domain`` line and the instructions. It is a plain string replacement
 rather than ``str.format`` on purpose — prompts contain JSON examples full of
 braces, and formatting them would either fail or mangle the text.
 """
@@ -68,6 +72,33 @@ PROMPT_NAMES: tuple[str, ...] = tuple(PROMPT_PURPOSE)
 SUFFIXES: tuple[str, ...] = (".md", ".txt", ".prompt")
 
 _DOMAIN_TOKEN = "{domain}"
+
+#: Where the built-in rules are: inside the wheel, or at the root of a checkout.
+_BUILTIN_DIRS: tuple[Path, ...] = (
+    Path(__file__).resolve().parents[2] / "templates" / "prompts",
+    Path(__file__).resolve().parents[3] / "prompts",
+)
+
+
+def builtin_dir() -> Path | None:
+    """The directory holding the built-in prompts, or None if not installed."""
+    for candidate in _BUILTIN_DIRS:
+        if candidate.is_dir() and any(candidate.glob("*.md")):
+            return candidate
+    return None
+
+
+def _read_dir(base: Path, source: str | None = None) -> dict[str, Prompt]:
+    found: dict[str, Prompt] = {}
+    for name in PROMPT_NAMES:
+        for suffix in SUFFIXES:
+            path = base / f"{name}{suffix}"
+            if path.is_file():
+                text = path.read_text(encoding="utf-8").strip()
+                if text:
+                    found[name] = Prompt(name, text, source or str(path))
+                break
+    return found
 
 
 def required_prompts(settings: Settings) -> tuple[str, ...]:
@@ -100,9 +131,12 @@ class Prompt:
 class PromptLibrary:
     """The prompts in force, resolved once at startup."""
 
-    def __init__(self, prompts: dict[str, Prompt], *, domain: str = "") -> None:
+    def __init__(
+        self, prompts: dict[str, Prompt], *, domain: str = "", instructions: str = ""
+    ) -> None:
         self._prompts = prompts
         self._domain = (domain or "").strip()
+        self._instructions = _dedent(instructions)
 
     # --- loading ------------------------------------------------------------ #
 
@@ -119,18 +153,11 @@ class PromptLibrary:
             if not base.is_dir():
                 raise ConfigurationError(
                     f"DREAM_PROMPTS_DIR points at {base}, which is not a directory. "
-                    "Create it and put your prompts in it, or copy the starter set "
+                    "Create it and put your prompts in it, or copy the built-in set "
                     f"with: python -m memdream prompts {base}",
                     details={"promptsDir": str(base)},
                 )
-            for name in PROMPT_NAMES:
-                for suffix in SUFFIXES:
-                    path = base / f"{name}{suffix}"
-                    if path.is_file():
-                        text = path.read_text(encoding="utf-8").strip()
-                        if text:
-                            found[name] = Prompt(name, text, str(path))
-                        break
+            found.update(_read_dir(base))
 
         # Inline text wins: it is the more specific instruction, and it is how a
         # single prompt gets overridden without copying the whole directory.
@@ -145,7 +172,17 @@ class PromptLibrary:
             if (text or "").strip():
                 found[name] = Prompt(name, text.strip(), "configuration")
 
-        library = cls(found, domain=settings.domain)
+        # Instructions make the built-in rules the default for every step not
+        # replaced above. Without them nothing is filled in: a deployment that
+        # has said nothing about its product does not start.
+        instructions = (settings.instructions or "").strip()
+        if instructions:
+            base = builtin_dir()
+            if base is not None:
+                for name, prompt in _read_dir(base, source="built-in").items():
+                    found.setdefault(name, prompt)
+
+        library = cls(found, domain=settings.domain, instructions=settings.instructions)
         if validate:
             library.validate(required_prompts(settings))
         return library
@@ -160,7 +197,23 @@ class PromptLibrary:
         return prompt.text.replace(_DOMAIN_TOKEN, self._domain_block())
 
     def _domain_block(self) -> str:
-        return f"\n\nContext: {self._domain}" if self._domain else ""
+        block = f"\n\nContext: {self._domain}" if self._domain else ""
+        if self._instructions:
+            block += (
+                "\n\nInstructions from the developer of this product. Where they "
+                "say what to remember or ignore, they take precedence over the "
+                f"general rules:\n{self._instructions}"
+            )
+        return block
+
+    @property
+    def instructions(self) -> str:
+        return self._instructions
+
+    def rendered(self, names: tuple[str, ...] | None = None) -> dict[str, str]:
+        """Prompt name to the exact text sent to the model."""
+        names = names or tuple(n for n in PROMPT_NAMES if n in self._prompts)
+        return {name: self.get(name) for name in names if name in self._prompts}
 
     def validate(self, names: tuple[str, ...]) -> None:
         missing = [name for name in names if name not in self._prompts]
@@ -181,17 +234,30 @@ class PromptLibrary:
         return name in self._prompts
 
 
+def _dedent(text: str) -> str:
+    """Instructions are usually a triple-quoted string inside indented code."""
+    import textwrap
+
+    return textwrap.dedent(text or "").strip()
+
+
 def _missing_message(missing: list[str]) -> str:
     listed = "\n".join(f"  {name} — {PROMPT_PURPOSE[name]}" for name in missing)
     return (
-        f"No prompt configured for: {', '.join(missing)}.\n\n"
-        "MemDream ships no prompts; each deployment writes its own, because what "
-        "is worth remembering depends on your product.\n\n"
-        f"{listed}\n\n"
-        "Supply them in any of these ways:\n"
-        "  1. python -m memdream prompts ./prompts   (copy the starter set, then edit)\n"
-        "     and set DREAM_PROMPTS_DIR=./prompts\n"
-        "  2. MemDream(prompts='./prompts')  or  MemDream(prompts={'extraction': '...'})\n"
-        "  3. DREAM_PROMPTS__EXTRACTION='...' for a single prompt\n\n"
-        "See docs/prompts.md for what each prompt must return."
+        "MemDream needs instructions: what is worth remembering in your product.\n\n"
+        "    MemDream(\n"
+        "        user_id=\"alice\",\n"
+        "        instructions=\"\"\"\n"
+        "        A dental clinic's booking assistant.\n"
+        "        Remember: appointments, allergies, preferred dentist.\n"
+        "        Ignore: payment details, small talk.\n"
+        "        \"\"\",\n"
+        "        ...\n"
+        "    )\n\n"
+        "or DREAM_INSTRUCTIONS=\"...\" for a server. MemDream adds them to its "
+        "built-in rules for every step.\n\n"
+        "To write a step's prompt yourself instead, every step this "
+        f"configuration runs needs one; missing:\n{listed}\n"
+        "Pass them as MemDream(prompts={'extraction': '...', ...}). "
+        "See docs/prompts.md."
     )

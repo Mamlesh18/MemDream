@@ -25,10 +25,13 @@ from memdream import MemDream  # noqa: E402
 
 #: Every one of these is an ordinary setting, normally read from the environment.
 OFFLINE = {
-    # MemDream ships no prompts. These are the starter templates in this
-    # repository; copy them into your own project with
-    # `python -m memdream prompts ./prompts` and edit them.
-    "prompts": str(Path(__file__).resolve().parent.parent / "prompts"),
+    # Required: what is worth remembering in your product. MemDream adds it to
+    # its built-in rules for every step.
+    "instructions": """
+        A food-delivery assistant.
+        Remember: where the user lives, dietary needs, allergies, usual orders.
+        Ignore: payment details, order numbers, small talk.
+    """,
     "llm": "fake",
     "embeddings": "fake",
     "database": "memory",

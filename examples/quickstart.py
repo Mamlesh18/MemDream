@@ -46,8 +46,9 @@ def heading(title: str) -> None:
 
 async def build(client_id: str = "client_demo"):
     settings = Settings(
-        # MemDream ships no prompts; these are the starter templates.
-        prompts_dir=str(Path(__file__).resolve().parent.parent / "prompts"),
+        # Required: what is worth remembering in this product.
+        instructions="A food-delivery assistant. Remember where the user lives, "
+        "dietary needs, allergies and usual orders.",
         env="demo",
         identity_salt="demo-salt",
         llm_provider="fake",
