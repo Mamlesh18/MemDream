@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "memdream"
-version = "0.1.1"
+version = "0.1.2"
 description = "MemDream - a self-maintaining long-term memory layer for AI agents: recall, remember, and dream (supersede / merge / synthesise)."
 readme = "README.md"
 requires-python = ">=3.10"
