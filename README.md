@@ -58,7 +58,7 @@ pip install "memdream[anthropic]"          # Claude
 pip install "memdream[gemini,postgres]"    # several at once
 ```
 
-Pin a version (`memdream==0.1.1`) in anything that matters. Releases and upgrade
+Pin a version (`memdream==0.1.2`) in anything that matters. Releases and upgrade
 notes: [`CHANGELOG.md`](https://github.com/Mamlesh18/MemDream/blob/main/CHANGELOG.md). The latest unreleased code:
 `pip install "memdream @ git+https://github.com/Mamlesh18/MemDream.git"`.
 

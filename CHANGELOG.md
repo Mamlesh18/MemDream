@@ -8,10 +8,16 @@ version may contain breaking changes, and they are always listed.
 Install a specific release:
 
 ```bash
-pip install memdream==0.1.1
+pip install memdream==0.1.2
 ```
 
 ## [Unreleased]
+
+## [0.1.2] - 2026-12-04
+
+Say what to remember in code instead of prompt files. `instructions=` is now
+required, except for setups that already supply every prompt (0.1.1
+`prompts="./prompts"`, the Docker image), which start unchanged.
 
 ### Added
 
@@ -106,6 +112,7 @@ First tagged release.
 - Library mode now logs warnings only, to stderr; pass `log_level="INFO"` for
   the previous detail.
 
-[Unreleased]: https://github.com/Mamlesh18/MemDream/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/Mamlesh18/MemDream/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/Mamlesh18/MemDream/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Mamlesh18/MemDream/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Mamlesh18/MemDream/releases/tag/v0.1.0
