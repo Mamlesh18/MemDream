@@ -46,8 +46,9 @@ process.
 - **An LLM and an embedding provider:** Azure OpenAI, OpenAI, Gemini, Anthropic
   (chat only), Ollama, Together, Fireworks, or any
   OpenAI-compatible endpoint
-- **Your prompts.** MemDream ships none and will not start without them; a
-  working starter set is one command away. See [Prompts](#prompts-required)
+- **Your instructions.** What is worth remembering in your product, in
+  `DREAM_INSTRUCTIONS`. MemDream will not start without them. See
+  [Instructions](#instructions-required)
 
 ---
 
@@ -78,7 +79,7 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install .                      # or: pip install ".[gemini,anthropic]"
 
 cp .env.example .env               # set DREAM_MONGODB_URI and provider credentials
-python -m memdream prompts ./prompts   # MemDream ships no prompts; edit these
+export DREAM_INSTRUCTIONS="What your product should remember and ignore"
 uvicorn memdream.engine.main:app --host 0.0.0.0 --port 8000
 ```
 
@@ -128,30 +129,25 @@ common setting with an explanation.
 - Well-known provider variables such as `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` and
   `GOOGLE_API_KEY` are read without the prefix.
 
-### Prompts (required)
+### Instructions (required)
 
-MemDream ships no prompts: the engine knows how to extract facts and decide
-between adding and superseding, but what to say to the model depends on your
-product. **A deployment without prompts does not start**, and the error names
-every missing prompt and how to supply it.
-
-```bash
-python -m memdream prompts ./prompts     # a working set, yours to edit
-```
+The engine knows how to extract facts and decide between adding and
+superseding; what is worth remembering depends on your product. **A deployment
+without instructions does not start**, and the error shows how to supply them.
 
 | Variable | |
 |---|---|
-| `DREAM_PROMPTS_DIR` | a directory holding `extraction.md`, `decision.md`, … The whole file is the prompt |
-| `DREAM_PROMPTS__EXTRACTION` | one prompt inline; beats the file. Same for `__DECISION`, `__SUPERSEDE`, `__MERGE`, `__SYNTHESIS`, `__COMPACTION` |
+| `DREAM_INSTRUCTIONS` | what to remember and ignore in your product, in plain words. Added to the built-in rules for every step |
+| `DREAM_PROMPTS_DIR` | optional: a directory of prompts (`extraction.md`, `decision.md`, …) replacing those steps' built-in rules. `python -m memdream prompts ./prompts` copies the built-in ones out to edit |
+| `DREAM_PROMPTS__EXTRACTION` | optional: one step's prompt inline; beats the file. Same for `__DECISION`, `__SUPERSEDE`, `__MERGE`, `__SYNTHESIS`, `__COMPACTION` |
 
-Which prompts are required follows configuration: unified decisions (the
-default) need `extraction` and `decision`; staged mode swaps `decision` for
-`supersede` and `merge`; `synthesis` and `compaction` are asked for only when
-enabled. The Docker image bakes the starter set in at `/app/prompts`; mount your
-own over it.
+Supplying every prompt your configuration runs (`extraction`, `decision` and
+`synthesis` by default) makes `DREAM_INSTRUCTIONS` optional. The Docker image
+sets `DREAM_PROMPTS_DIR=/app/prompts` with the built-in set; mount your own over
+it, or unset it and use instructions.
 
-Treat prompts as code — review them, and version them with the service. See
-[Writing your prompts](prompts.md).
+Treat instructions and prompts as code: review them, and version them with the
+service. See [Instructions and prompts](prompts.md).
 
 ### Essentials
 

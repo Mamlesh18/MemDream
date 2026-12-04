@@ -1,110 +1,142 @@
-# Writing your prompts
+# Instructions and prompts
 
-MemDream ships **no prompts**. The engine knows how to extract facts, decide
-between adding and superseding, find patterns and compact old memories. What to
-*say* to the model is yours, because it is the part that depends on your
-product: a memory layer for a restaurant, a bank and a support desk should
-remember different things, and a built-in prompt would be an invisible default
-everyone inherits and nobody reviews.
+You tell MemDream **what is worth remembering in your product**, in your own
+words, in code. That is the one required piece:
 
-So a deployment supplies prompts, and one that has not does not start:
+```python
+from memdream import MemDream
 
+mem = MemDream(
+    user_id="alice",
+    instructions="""
+    A dental clinic's booking assistant.
+    Remember: appointments, allergies, preferred dentist, anxiety about treatment.
+    Ignore: payment details, insurance numbers, small talk.
+    Example: "I'm allergic to penicillin" -> "User is allergic to penicillin."
+    """,
+    llm="openai:gpt-4o-mini",
+    embeddings="openai:text-embedding-3-small",
+)
 ```
-No prompt configured for: extraction, decision.
 
-MemDream ships no prompts; each deployment writes its own, because what is
-worth remembering depends on your product.
-
-  extraction — pull durable facts out of a message
-  decision — choose ADD / SUPERSEDE / MERGE / NOOP for one fact (unified mode)
-
-Supply them in any of these ways:
-  1. python -m memdream prompts ./prompts   (copy the starter set, then edit)
-     and set DREAM_PROMPTS_DIR=./prompts
-  ...
-```
+Leave it out and the constructor raises, with an example to copy. For a server,
+set `DREAM_INSTRUCTIONS="..."`.
 
 ---
 
 ## Contents
 
-- [Get a working set](#get-a-working-set)
-- [Where prompts come from](#where-prompts-come-from)
-- [Which prompts you need](#which-prompts-you-need)
+- [Why one field and not six prompts](#why-one-field-and-not-six-prompts)
+- [Writing good instructions](#writing-good-instructions)
+- [See and try what is sent](#see-and-try-what-is-sent)
+- [Replacing a step's prompt](#replacing-a-steps-prompt)
 - [What each prompt receives and must return](#what-each-prompt-receives-and-must-return)
-  - [extraction](#extraction) · [decision](#decision) · [supersede](#supersede) · [merge](#merge) · [synthesis](#synthesis) · [compaction](#compaction)
 - [Writing a good prompt](#writing-a-good-prompt)
 - [Testing a change](#testing-a-change)
 
 ---
 
-## Get a working set
+## Why one field and not six prompts
 
-```bash
-python -m memdream prompts ./prompts
-```
+MemDream calls the model at several steps, and each step asks a different
+question:
 
-That writes six files you can edit. They are templates, not defaults — nothing
-loads them until you say so:
+| Step | Question | Runs |
+|---|---|---|
+| `extraction` | What facts in this message are worth keeping? | every `add()` |
+| `decision` | Is this fact new (ADD), an update (SUPERSEDE), a duplicate (MERGE) or already known (NOOP)? | every `add()` |
+| `synthesis` | Do these related memories show a pattern? | Dream, in the background (on by default) |
+| `supersede`, `merge` | The `decision` question split into two calls | only with `decision_mode: staged` |
+| `compaction` | Fold many old, low-value memories into one summary | only when compaction is on |
 
-```bash
-DREAM_PROMPTS_DIR=./prompts
-```
+Most of what those prompts say is the *how*: when an address change is an
+update, how to merge without losing a detail, what counts as a pattern. That
+does not change between products, it is what the [eval suites](benchmarks.md)
+measure, and MemDream has built-in rules for it.
+
+The *what* does change: a clinic, a bank and a support desk remember different
+things. That is your `instructions`, and MemDream adds them to **every** step,
+so "never merge two separate appointments" reaches the decision step as well as
+extraction.
+
+---
+
+## Writing good instructions
+
+- **Say what to remember and what to ignore**, as lists. Specific nouns beat
+  adjectives: "preferred dentist", not "important preferences".
+- **Add two or three examples**, message → memory. Examples move behaviour more
+  than rules do.
+- **Say what the product is** in the first line. "A dental clinic's booking
+  assistant" tells the model that "mornings are better" is an appointment
+  preference, not small talk.
+- **Keep it short.** It is sent on every model call. A few hundred words is
+  plenty.
+- **Don't restate the built-in rules** (one fact per memory, third person,
+  resolve pronouns). They are already there.
+
+Instructions take precedence over the general rules where they say what to
+remember or ignore. They cannot switch off the safety checks: the code still
+refuses invented memory ids and never deletes anything because the model asked.
+
+`domain=` (or `DREAM_DOMAIN`) still works as a one-line description, and is
+placed before your instructions.
+
+---
+
+## See and try what is sent
 
 ```python
-mem = MemDream(user_id="alice", prompts="./prompts")
+print(mem.prompts["extraction"])     # the exact text, your instructions included
+
+result = mem.preview("I'm allergic to penicillin and I'd rather come in mornings.")
+for fact in result.results:
+    print(fact.action, "|", fact.content, "|", fact.reason)
+# ADD | User is allergic to penicillin. | no related memory exists for this user
+# ADD | User prefers morning appointments. | no related memory exists for this user
 ```
 
-`python -m memdream prompts --list` shows what each one decides.
+`preview()` runs the same extraction and the same decision against what this
+user already has, and **stores nothing** — no memory and no audit row. It makes
+the same model calls as `add()`, so it costs the same. `mem.prompts` leaves out
+only the JSON output format, which MemDream appends at call time.
 
 ---
 
-## Where prompts come from
+## Replacing a step's prompt
 
-Two sources, highest precedence first:
+Rarely needed. If the built-in rules for one step do not fit, replace that step
+and keep the rest:
 
-| Source | How | Use it for |
-|---|---|---|
-| Inline text | `DREAM_PROMPTS__EXTRACTION="..."`, `prompts={"extraction": "..."}` in the SDK, or a `prompts:` block in `config/dream.yaml` | overriding one prompt, or holding prompts in your own config system |
-| A directory | `DREAM_PROMPTS_DIR=./prompts` with `extraction.md`, `decision.md`, … | the normal case: prompts live in your repository and get reviewed like code |
+```python
+mem = MemDream(
+    user_id="alice",
+    instructions="...",
+    prompts={"extraction": EXTRACTION_PROMPT},   # a string in your code
+)
+```
 
-Files may be `.md`, `.txt` or `.prompt`. **The whole file is the prompt** — there
-is no front matter and no comment syntax, because anything in the file is sent
-to the model.
+`{domain}` anywhere in a prompt you write is replaced with your `domain` line
+and your instructions. Leave it out and that step will not see them. Nothing
+else is substituted, so braces in JSON examples are safe.
 
-Mixing is fine: keep five in files and override one with an environment variable
-for an experiment.
-
-### The one substitution
-
-`{domain}` anywhere in a prompt is replaced with your `DREAM_DOMAIN` sentence as
-a short context line, or with nothing when it is unset:
+To start from the built-in text:
 
 ```bash
-DREAM_DOMAIN="A restaurant ordering assistant. Remember contact and delivery details, dietary needs, dislikes, and usual orders per meal."
+python -m memdream prompts ./prompts      # copies the built-in prompts out
 ```
 
-Nothing else is substituted. Braces in JSON examples are safe.
+`prompts="./prompts"` (or `DREAM_PROMPTS_DIR`) loads a directory of them, and
+inline text wins over a file. Files may be `.md`, `.txt` or `.prompt`, and the
+whole file is the prompt.
 
----
+**Writing every prompt yourself** — every step your configuration runs
+(`extraction`, `decision` and `synthesis` by default) — means instructions are
+optional: your prompts are the instructions. This is how 0.1.1 worked, and it
+still does.
 
-## Which prompts you need
-
-Only the ones your configuration can reach, so the smallest working setup is two
-files:
-
-| Prompt | Needed when |
-|---|---|
-| `extraction` | always |
-| `decision` | `decision_mode: unified` (the default) |
-| `supersede`, `merge` | `decision_mode: staged` |
-| `synthesis` | synthesis is enabled (default on) |
-| `compaction` | compaction is enabled (default off) |
-
-Missing prompts are reported at startup, all at once, by name.
-
-`GET /ready` lists the prompts in force and where each was loaded from — the
-first thing to check when one deployment behaves unlike another.
+`GET /ready` lists each prompt in force and where it came from (`built-in`,
+`configuration`, or a file path).
 
 ---
 
@@ -145,12 +177,12 @@ write: it decides what your product remembers at all.
 Things worth stating in your wording, because the defaults will not match every
 product:
 
-- **What counts as durable.** "Still true next month" is the starter set's test.
+- **What counts as durable.** "Still true next month" is the built-in test.
 - **`temporalNature`.** `permanent` protects a memory from ever being corrected,
   so it belongs only to facts that cannot change — a birthplace, a date of
   birth. Addresses, jobs and preferences are `current`.
 - **`sensitive` discards the memory.** Name exactly what qualifies. In the
-  starter set that is payment details, passwords and government ids — allergies
+  built-in set that is payment details, passwords and government ids — allergies
   and addresses are ordinary memories.
 - **`importance`** ranks a memory in search and protects it from being
   forgotten. Give the model a scale with examples from your domain.
@@ -232,7 +264,8 @@ tell the model that dropping a fact is failure.
 
 ## Writing a good prompt
 
-What the starter set learned, mostly from getting it wrong:
+For when you replace a step. What the built-in set learned, mostly from
+getting it wrong:
 
 **One rule per line, imperative, no justification.** A model follows
 *"preferences are never permanent"* just as well without three sentences
@@ -259,30 +292,28 @@ about: a delivery-focused prompt can pass over *"I moved to another city last
 month"* while handling *"I live in Bangalore now."* correctly. Test relocation,
 correction and contradiction phrasings specifically.
 
-**Watch the token cost.** The starter prompts sit at roughly 200–320 tokens
+**Watch the token cost.** The built-in prompts sit at roughly 200–320 tokens
 each. `GET /v1/metrics/tokens` shows what yours actually cost per operation.
 
 ---
 
 ## Testing a change
 
-**1. See what it does, offline.** No keys and no database:
+**1. Preview it.** A real model, an in-memory database, nothing stored:
 
 ```python
-from mongomock_motor import AsyncMongoMockClient
-from memdream.engine.repositories.mongo import MongoDatabase
 from memdream import MemDream
 
 mem = MemDream(
     user_id="test",
-    database=MongoDatabase(AsyncMongoMockClient(tz_aware=True), "scratch"),
-    llm="openai:gpt-4o-mini",        # a real model, a throwaway database
+    instructions=INSTRUCTIONS,
+    llm="openai:gpt-4o-mini",
     embeddings="openai:text-embedding-3-small",
-    vector="memory",
-    prompts="./prompts",
+    database="memory",
 )
 
-print(mem.add("I moved to Bangalore last month.").results)
+mem.add("I live in Chennai.")
+print(mem.preview("I moved to Bangalore last month.").results)   # expect SUPERSEDE
 ```
 
 **2. Check the decisions, not just the output.** The audit log records every

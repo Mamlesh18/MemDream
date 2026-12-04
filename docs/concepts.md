@@ -10,7 +10,7 @@ concept here:
 | | [Python SDK](sdk.md) | [REST API](api.md) |
 |---|---|---|
 | **What it is** | `MemDream` runs the engine inside your process, or `DreamClient` calls a server | a standalone HTTP service |
-| **Prompts** | yours — [MemDream ships none](prompts.md) | yours, configured on the server |
+| **Instructions** | yours, in code — [`instructions=`](prompts.md) | yours, `DREAM_INSTRUCTIONS` on the server |
 | **Use it when** | your agent is written in Python | any language, several services sharing one memory, or central control |
 | **Deploy** | nothing (embedded) | the MemDream service and one database — see [Self-hosting](self-hosting.md) |
 

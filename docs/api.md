@@ -1333,9 +1333,9 @@ an orchestrator will not restart the service because the database blipped.
 | `degraded` | 503 | the database or vector store is down. Take the instance out of rotation |
 
 A failing check carries `"ok": false` and an `error`. The `prompts` check names
-the prompts in force and where each was loaded from — MemDream ships none, so
-this is what a deployment is actually running. See
-[Writing your prompts](prompts.md).
+the prompts in force and where each was loaded from (`built-in`,
+`configuration` or a file path), so this is what a deployment is actually
+running. See [Instructions and prompts](prompts.md).
 
 ## GET /v1/metrics
 

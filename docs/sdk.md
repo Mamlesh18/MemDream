@@ -32,7 +32,7 @@ lifecycle explain most of what the methods below do.
 ## Contents
 
 - [Install](#install)
-- [Prompts: MemDream ships none](#prompts-memdream-ships-none)
+- [Instructions: the one required argument](#instructions-the-one-required-argument)
 - [Quick start](#quick-start)
 - [Configuration](#configuration)
 - [Scope](#scope)
@@ -71,21 +71,29 @@ need no extra.
 
 ---
 
-## Prompts: MemDream ships none
+## Instructions: the one required argument
 
-The engine knows how to extract facts, decide between adding and superseding and
-find patterns. What to *say* to the model is yours, because it depends on your
-product. **A deployment without prompts does not start.**
+MemDream knows *how* to extract facts, tell an update from a duplicate and find
+patterns. *What* is worth remembering depends on your product, so you say it in
+code, and **MemDream does not start without it**:
 
-Get a working set to edit:
-
-```bash
-python -m memdream prompts ./prompts
+```python
+mem = MemDream(
+    user_id="user_123",
+    instructions="""
+    A food-delivery assistant.
+    Remember: address, dietary needs, allergies, usual orders per meal.
+    Ignore: payment details, order numbers, small talk.
+    """,
+    ...
+)
 ```
 
-Then point the SDK at it — `prompts="./prompts"` below, or `DREAM_PROMPTS_DIR`.
-The smallest working set is two files, and the error names anything missing.
-Full guide: [Writing your prompts](prompts.md).
+Your instructions are added to the built-in rules for every step.
+`mem.preview(message)` shows what would be stored without storing it, and
+`mem.prompts` shows the exact text sent to the model. To replace one step's
+prompt, pass `prompts={"extraction": "..."}`. Full guide:
+[Instructions and prompts](prompts.md).
 
 ---
 
@@ -100,7 +108,7 @@ mem = MemDream(
     user_id="user_123",
     llm="openai:gpt-4o-mini",
     embeddings="openai:text-embedding-3-small",
-    prompts="./prompts",          # python -m memdream prompts ./prompts
+    instructions="A food-delivery assistant. Remember address, dietary needs and usual orders.",
     database="memory",            # or "mongodb://...", "postgresql://..."
 )
 
@@ -142,7 +150,7 @@ database and model credentials.
 ```python
 from memdream import AsyncMemDream        # or AsyncDreamClient
 
-async with AsyncMemDream(user_id="user_123", prompts="./prompts") as mem:
+async with AsyncMemDream(user_id="user_123", instructions=INSTRUCTIONS) as mem:
     await mem.add("I live in Bangalore now.")
     memories = await mem.search("where does the user live?")
 ```
@@ -177,7 +185,7 @@ mem = MemDream(
     embeddings="openai:text-embedding-3-small",
     vector="faiss:./data/faiss",
     database="mongodb://localhost:27017/memdream",
-    prompts="./prompts",
+    instructions=INSTRUCTIONS,
 )
 ```
 
@@ -187,7 +195,7 @@ mem = MemDream(
 | `embeddings` | `provider:model` or `provider:model:dimensions` | the embedding model and width |
 | `vector` | `provider:target` | the vector store and its path or URL |
 | `database` | a connection string | the store and its DSN |
-| `prompts` | a directory path, or `{name: text}` | `prompts_dir` or inline prompts |
+| `prompts` | `{name: text}`, or a directory path | inline prompts or `prompts_dir`, replacing those steps' built-in rules |
 
 Providers: `openai`, `azure`, `gemini`, `anthropic` (chat only),
 `ollama`, `together`, `fireworks`, `openrouter` (chat only), `openai_compatible`,
@@ -213,7 +221,7 @@ Or configure everything from the environment and pass nothing:
 
 ```bash
 DREAM_MONGODB_URI=mongodb://localhost:27017
-DREAM_PROMPTS_DIR=./prompts
+DREAM_INSTRUCTIONS="A food-delivery assistant. Remember address, dietary needs and usual orders."
 DREAM_LLM_PROVIDER=openai
 DREAM_EMBEDDING_PROVIDER=openai
 OPENAI_API_KEY=sk-...
@@ -233,7 +241,7 @@ offline = MemDream(
     database="memory",      # in-process; gone when the process exits
     llm="fake",
     embeddings="fake",
-    prompts="./prompts",
+    instructions="A food-delivery assistant.",
 )
 ```
 
@@ -333,6 +341,7 @@ MemDream(
     llm: str | None = None,
     embeddings: str | None = None,
     vector: str | None = None,
+    instructions: str | None = None,
     prompts: str | dict[str, str] | None = None,
     database: str | Database | None = None,
     auto_dream: bool = True,
@@ -348,7 +357,8 @@ MemDream(
 | `llm` | `"openai:gpt-4o-mini"`, `"azure:gpt-4o"`, `"anthropic:claude-sonnet-4-5"`, … |
 | `embeddings` | `"openai:text-embedding-3-small"`, optionally `":dimensions"` |
 | `vector` | `"faiss:./data/faiss"`, `"qdrant:http://localhost:6333"`, `"memory"` |
-| `prompts` | a directory of prompt files, or `{"extraction": "..."}` |
+| `instructions` | **required**: what is worth remembering in your product, in your own words. Added to the built-in rules for every step. Optional only if `prompts` supplies every step |
+| `prompts` | replace a step's built-in rules: `{"extraction": "..."}`, or a directory of prompt files |
 | `database` | `"mongodb://..."`, `"postgresql://..."`, `"memory"` (in-process, no server, kept only while the process runs; the vector index then defaults to `"memory"` too), or an already-connected database to use instead of opening one |
 | `auto_dream` | `True` (default): synthesis triggers itself as memories accumulate, and a daily pass retires memories whose validity has ended — for as long as the process runs. `False`: nothing runs unless you call [`synthesize`](#synthesize) or [`consolidate`](#consolidate) |
 | `log_level` | MemDream logs only warnings by default, to stderr, and leaves your app's own logging alone. `log_level="INFO"` shows every decision |
@@ -436,6 +446,27 @@ mem.add("hey thanks!").remembered     # False — small talk, no model call
 ```
 
 Returns an [`AddResult`](#addresult). HTTP: [`POST /v1/memories`](api.md#post-v1memories).
+
+### `preview`
+
+```python
+mem.preview(prompt, *, timestamp=None, **scope) -> AddResult
+```
+
+What `add(prompt)` would do, **without storing anything**: the same extraction
+and the same decision against this user's current memories, with your
+instructions. No memory and no audit row are written; it costs the same model
+calls as `add`. `memory_id` is always `None`. When nothing is worth remembering,
+`results` holds one `NOOP` saying why.
+
+```python
+for fact in mem.preview("I'm allergic to penicillin.").results:
+    print(fact.action, fact.content, "-", fact.reason)
+```
+
+Embedded only (`MemDream`, `AsyncMemDream`). It is a tool for writing
+instructions, not a production call. Alongside it, `mem.prompts` is a dict of
+each step's prompt exactly as sent, instructions included.
 
 ### `create`
 

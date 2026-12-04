@@ -1,4 +1,4 @@
-Fold several of a user's memories into one that says everything they say.
+Fold several of a user's memories into one that says everything they say.{domain}
 
 Losing a fact is failure. Every name, number, dish, date and preference in the
 inputs must survive into the summary. Do not generalise beyond them, do not

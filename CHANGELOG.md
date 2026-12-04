@@ -17,6 +17,26 @@ pip install memdream==0.1.1
 
 - OpenRouter as an LLM provider: `llm="openrouter:<model>"` with
   `OPENROUTER_API_KEY` ([#29](https://github.com/Mamlesh18/MemDream/pull/29)).
+- `instructions=`: say what is worth remembering in your product, in code. It is
+  added to MemDream's built-in rules for every step, so no prompt files are
+  needed. `DREAM_INSTRUCTIONS` for a server.
+- `mem.preview(message)`: what `add()` would store and why, without storing
+  anything. Embedded SDK only.
+- `mem.prompts`: each step's prompt exactly as sent to the model.
+
+### Changed
+
+- **`instructions` is required**, and a missing one fails on the constructor
+  line, not on the first `add()`. Deployments that supply every prompt
+  themselves (`prompts="./prompts"`, `DREAM_PROMPTS_DIR`) start as before and
+  need no change.
+- The repository's `prompts/` are now the built-in rules, used for any step
+  you do not replace, rather than templates you had to copy first.
+  `prompts={"extraction": "..."}` replaces one step and keeps the rest.
+- `{domain}` in a prompt now carries your instructions as well as `DREAM_DOMAIN`.
+  The built-in compaction prompt gained the placeholder.
+- Docs: the default setup needs three prompts (`extraction`, `decision`,
+  `synthesis`), not two as previously stated.
 
 ## [0.1.1] - 2026-11-23
 

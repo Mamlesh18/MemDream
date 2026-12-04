@@ -13,10 +13,11 @@ from memdream.engine.core.config import Settings, get_settings
 from memdream.engine.core.exceptions import InvalidStateTransitionError
 from memdream.engine.core.logging import get_logger
 from memdream.engine.dream.engine import DreamEngine, DreamResult
+from memdream.engine.dream.validation import ValidatedDecision
 from memdream.engine.memory.extractor import MemoryExtractor
 from memdream.engine.memory.lifecycle import MemoryLifecycle
 from memdream.engine.memory.retriever import MemoryRetriever
-from memdream.engine.models.dream import DreamOperation
+from memdream.engine.models.dream import DreamOperation, ExtractedMemory
 from memdream.engine.models.enums import DreamAction, MemoryStatus, RelationType
 from memdream.engine.models.memory import Memory, ScoredMemory, content_fingerprint, utcnow
 from memdream.engine.models.requests import RelatedMemory, SearchMemoryRequest
@@ -156,6 +157,22 @@ class MemoryService:
             outcome.results.append(result)
 
         return outcome
+
+    async def preview(
+        self, scope: MemoryScope, prompt: str, *, timestamp: datetime | None = None
+    ) -> tuple[list[tuple[ExtractedMemory, ValidatedDecision]], str | None]:
+        """What `add` would extract and decide for a message, writing nothing.
+
+        Each fact is judged against what is stored now. `add` judges the second
+        fact of a message against the first one too, once it is written, so a
+        message that repeats itself can preview as two ADDs and store one.
+        """
+        extraction = await self._extractor.extract(prompt, now=timestamp)
+        decisions = [
+            (candidate, await self._engine.preview(scope, candidate, now=timestamp))
+            for candidate in extraction.candidates
+        ]
+        return decisions, extraction.reason
 
     # --- manual management ------------------------------------------------------------ #
     #

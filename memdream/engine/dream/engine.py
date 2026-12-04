@@ -139,6 +139,51 @@ class DreamEngine:
 
         return result
 
+    async def preview(
+        self, scope: MemoryScope, candidate: ExtractedMemory, *, now: datetime | None = None
+    ) -> ValidatedDecision:
+        """What `process` would decide for this candidate, without writing.
+
+        The same steps up to the decision — exact-duplicate check, retrieval,
+        the model's ADD / SUPERSEDE / MERGE / NOOP — and then nothing: no
+        memory, no audit row, no change to anything already stored.
+        """
+        now = now or utcnow()
+        duplicate = await self.merge_engine.find_exact_duplicate(scope, candidate.content)
+        if duplicate is not None:
+            return ValidatedDecision(
+                action=DreamAction.NOOP,
+                reason=f"exact duplicate of {duplicate.memory_id}",
+                proposal=None,
+                target_ids=[duplicate.memory_id],
+            )
+
+        embedding = await self._embeddings.embed(candidate.content)
+        related = await self._retriever.find_related(
+            scope,
+            embedding=embedding,
+            memory_type=candidate.memory_type,
+            similarity_threshold=min(
+                self._dream.supersede.similarity_threshold,
+                self._dream.merge.similarity_threshold,
+            ),
+            limit=self._dream.max_related_candidates,
+        )
+        if not related:
+            return ValidatedDecision(
+                action=DreamAction.ADD,
+                reason="no related memory exists for this user",
+                proposal=None,
+                target_ids=[],
+            )
+
+        candidate_view = self._candidate_view(candidate)
+        if self._dream.decision_mode == "staged":
+            decision, *_ = await self._decide_staged(candidate_view, candidate, related, now)
+        else:
+            decision, *_ = await self._decide_unified(candidate_view, related, now)
+        return decision
+
     # --- pipeline -------------------------------------------------------------------- #
 
     async def _process(
