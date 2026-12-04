@@ -506,6 +506,7 @@ class Settings(BaseSettings):
     queue_provider: Literal["inline", "embedded", "database", "mongo"] = "inline"
 
     vector_provider: Literal[
+        "weaviate", 
         "faiss", "memory", "qdrant", "pgvector", "chroma", "pinecone", "milvus",
         "azure_search",
     ] = "faiss"
@@ -521,6 +522,12 @@ class Settings(BaseSettings):
     #   pgvector            composite primary key  (enforced by the schema)
 
     qdrant_url: str = "http://localhost:6333"
+
+    #: Weaviate vector store.
+    weaviate_url: str = "http://localhost:8080"
+    weaviate_api_key: str = ""
+    weaviate_class_name: str = "MemDreamMemory"
+    weaviate_use_multi_tenancy: bool = True
     qdrant_api_key: str = ""
     qdrant_collection: str = "memdream"
 
