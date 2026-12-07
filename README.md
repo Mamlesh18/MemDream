@@ -58,11 +58,13 @@ pip install "memdream[anthropic]"          # Claude
 pip install "memdream[gemini,postgres]"    # several at once
 ```
 
-Pin a version (`memdream==0.1.2`) in anything that matters. Releases and upgrade
+Pin a version (`memdream==0.2.0`) in anything that matters. Releases and upgrade
 notes: [`CHANGELOG.md`](https://github.com/Mamlesh18/MemDream/blob/main/CHANGELOG.md). The latest unreleased code:
 `pip install "memdream @ git+https://github.com/Mamlesh18/MemDream.git"`.
 
-Python 3.10+. OpenAI, Azure OpenAI, Ollama, Together and Fireworks need no extra.
+Python 3.10+. Every provider that speaks the OpenAI API (OpenAI, Azure, Ollama,
+Groq, Mistral, DeepSeek, OpenRouter, Together, …) needs no extra; Anthropic and
+Gemini do.
 
 ---
 
@@ -161,6 +163,10 @@ mem.history(memory_id)         # the chain of facts it superseded: "where did th
 mem.audit()                    # every decision and why — including the NOOPs
 mem.stats()                    # counts, token spend, estimated cost
 ```
+
+Or from the terminal, with no code: `python -m memdream inspect --user alice`
+prints a user's memories, what replaced the old ones, and the recent decisions
+with their reasons.
 
 ### Dream, on demand
 
@@ -270,8 +276,8 @@ Pick each piece in the constructor. API keys always come from the environment.
 ```python
 MemDream(
     user_id="alice",
-    llm="anthropic:claude-sonnet-4-5",          # or "openai:...", "azure:...", "gemini:...", "ollama:..."
-    embeddings="openai:text-embedding-3-small", # or "gemini:...", "ollama:...", "azure:..."
+    llm="anthropic:claude-sonnet-4-5",          # or "openai:...", "groq:...", "openrouter:...", "ollama:..."
+    embeddings="openai:text-embedding-3-small", # or "gemini:...", "mistral:...", "ollama:..."
     database="postgresql://localhost/memdream", # or "mongodb://...", or "memory"
     vector="faiss:./data/faiss",                # the default; or "qdrant:http://...", "memory", ...
     instructions=INSTRUCTIONS,
@@ -280,15 +286,17 @@ MemDream(
 
 | Piece | Options | Key from |
 |---|---|---|
-| LLM | OpenAI · Azure OpenAI · Anthropic · Gemini · Ollama · Groq · DeepSeek · Mistral · xAI · Together · Fireworks · Cerebras · DeepInfra · SambaNova · OpenRouter · Hugging Face · LM Studio · vLLM · any OpenAI-compatible endpoint | each provider's own variable: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, … |
-| Embeddings | OpenAI · Azure OpenAI · Gemini · Ollama · Mistral · Together · DeepInfra · LM Studio · vLLM · any OpenAI-compatible endpoint | same |
+| LLM (18) | OpenAI · Azure OpenAI · Anthropic · Gemini · Ollama · Groq · DeepSeek · Mistral · xAI · Together · Fireworks · Cerebras · DeepInfra · SambaNova · OpenRouter · Hugging Face · LM Studio · vLLM · any OpenAI-compatible endpoint | each provider's own variable: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, … |
+| Embeddings (9) | OpenAI · Azure OpenAI · Gemini · Ollama · Mistral · Together · DeepInfra · LM Studio · vLLM · any OpenAI-compatible endpoint | same |
 | Database | `memory` (no server, for trying it) · MongoDB · PostgreSQL | — |
 | Vector index | FAISS (default, local files) · in-memory · Qdrant · pgvector · Chroma · Pinecone · Milvus · Azure AI Search | — |
 
 Every provider, its default model, key variable and install extra: [`docs/providers.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/providers.md).
 
-Anthropic has no embeddings API, so pair it with another embedder.
-Ollama gives a fully local setup with no key and no per-token cost.
+Chat and embeddings are chosen independently: Claude for chat with OpenAI
+embeddings is a normal setup. Ollama, LM Studio or vLLM give a fully local setup
+with no key and no per-token cost. Each hosted service is sent only its own key —
+never `OPENAI_API_KEY`.
 
 The same settings can come from environment variables instead of code
 (`DREAM_LLM_PROVIDER=openai`, `DREAM_DATABASE_PROVIDER=postgres`, …), and every
@@ -403,9 +411,9 @@ adds is doing it in open source, inside your own process, with any model.
 | Licence | Apache 2.0 | Apache 2.0 | paid plans | research preview |
 | Contradiction ("I moved") | decided when the fact arrives; old fact kept as linked history | both facts kept; your code calls `update`/`delete` | old fact flagged superseded | fixed when a dream job runs |
 | Background consolidation | built in, automatic | not available | Dream | dreams (API-triggered job) |
-| Prompts | you write them all | custom instructions | custom instructions | an `instructions` string |
+| Prompts | your `instructions` plus built-in rules; any step replaceable | custom instructions | custom instructions | an `instructions` string |
 | Audit of every decision | yes, with reasons, NOOPs included | per-memory history | events feed | memory versions |
-| Models | OpenAI, Anthropic, Gemini, Ollama, Azure, … | many | managed | Claude only |
+| Models | 18 chat providers incl. OpenAI, Anthropic, Gemini, Groq, Mistral, Ollama | many | managed | Claude only |
 | Languages | Python | Python, TypeScript | Python, TypeScript, REST | any (API) |
 
 Mem0 has a far larger ecosystem (TypeScript, integrations, MCP, a graph over
@@ -499,8 +507,10 @@ Alpha. The interfaces are settled; the tuning is not.
 ## Contributing
 
 Contributions are very welcome — see [`CONTRIBUTING.md`](https://github.com/Mamlesh18/MemDream/blob/main/CONTRIBUTING.md). Good
-first issues: a new provider adapter, starter prompts for a new vertical, or
-evaluation cases that expose a failure mode we do not handle.
+first issues: [a new provider](https://github.com/Mamlesh18/MemDream/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
+(most are one registry entry — see [`docs/providers.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/providers.md#adding-a-provider)),
+starter prompts for a new vertical, or evaluation cases that expose a failure
+mode we do not handle.
 
 ## License
 

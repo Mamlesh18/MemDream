@@ -8,10 +8,17 @@ version may contain breaking changes, and they are always listed.
 Install a specific release:
 
 ```bash
-pip install memdream==0.1.2
+pip install memdream==0.2.0
 ```
 
 ## [Unreleased]
+
+## [0.2.0] - 2026-12-07
+
+18 chat and 9 embedding providers (plus any OpenAI-compatible endpoint), defined
+in one registry, and a security fix:
+third-party providers are never sent `OPENAI_API_KEY`. Read **Security** before
+upgrading if you use Together, Fireworks or OpenRouter.
 
 ### Added
 
@@ -27,6 +34,9 @@ pip install memdream==0.1.2
   and embeddings), xAI, Cerebras, DeepInfra (chat and embeddings), SambaNova,
   Hugging Face Inference Providers, and local LM Studio and vLLM (chat and
   embeddings). Together AI gains embeddings. Aliases: `grok`, `hf`, `lm-studio`, `mistralai`.
+- Benchmarks: LoCoMo and LongMemEval runners and real-model decision suites
+  under `eval/`, with results and how to reproduce them in
+  [`docs/benchmarks.md`](docs/benchmarks.md).
 
 ### Changed
 
@@ -147,7 +157,8 @@ First tagged release.
 - Library mode now logs warnings only, to stderr; pass `log_level="INFO"` for
   the previous detail.
 
-[Unreleased]: https://github.com/Mamlesh18/MemDream/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/Mamlesh18/MemDream/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Mamlesh18/MemDream/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/Mamlesh18/MemDream/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Mamlesh18/MemDream/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Mamlesh18/MemDream/releases/tag/v0.1.0
