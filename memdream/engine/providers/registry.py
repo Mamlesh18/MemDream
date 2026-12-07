@@ -1,0 +1,268 @@
+"""Every provider MemDream can use, in one table.
+
+Adding a provider used to mean editing four places — the settings `Literal`,
+the shorthand map, the factory and the preset table — and the docs by hand. A
+provider added to three of them was selectable but broken, or working but
+undocumented. Now each provider is **one entry below**, and everything else is
+derived from it:
+
+* `DREAM_LLM_PROVIDER` / `DREAM_EMBEDDING_PROVIDER` / `DREAM_VECTOR_PROVIDER`
+  accept exactly the names here;
+* the SDK shorthand (`llm="groq:llama-3.3-70b-versatile"`) knows which setting
+  each provider's model goes in;
+* the factories dispatch on `adapter`;
+* `docs/providers.md` is generated from this table, and a test fails when the
+  committed file is stale (`python -m scripts.gen_providers` rewrites it).
+
+Most chat and embedding services speak the OpenAI wire format, so they share
+the `openai` adapter and differ only in URL, default model and key variable.
+Services that do not (Gemini, Anthropic, Azure) have their own adapter.
+
+**API keys.** A named third-party service reads only its own variable
+(`GROQ_API_KEY`), or the explicit `DREAM_LLM_API_KEY` /
+`DREAM_EMBEDDING_API_KEY`. It never falls back to `OPENAI_API_KEY`: that would
+send an OpenAI key to another company's server.
+
+This module imports nothing from the rest of MemDream, so settings can build
+their `Literal` types from it.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Literal
+
+Adapter = Literal["openai", "azure_openai", "gemini", "anthropic", "fake"]
+
+
+@dataclass(frozen=True)
+class Chat:
+    #: A starting point, not a guarantee: model names change often. Every
+    #: provider lets you name another (`llm="groq:<model>"`).
+    model: str
+    #: Whether the endpoint is known to accept `response_format: json_object`.
+    #: When it is not, MemDream skips the request rather than retrying.
+    json_mode: bool = True
+
+
+@dataclass(frozen=True)
+class Embeddings:
+    model: str
+    dimensions: int
+    #: Only some models accept an explicit output width.
+    send_dimensions: bool = False
+
+
+@dataclass(frozen=True)
+class Provider:
+    name: str
+    label: str
+    adapter: Adapter
+    base_url: str = ""
+    #: The service's conventional key variable.
+    key_env: str | None = None
+    requires_key: bool = True
+    chat: Chat | None = None
+    embeddings: Embeddings | None = None
+    #: `pip install "memdream[<extra>]"`, when it needs more than the base install.
+    extra: str | None = None
+    website: str = ""
+    #: True once someone has run it against the real service, not only offline.
+    verified: bool = False
+    note: str = ""
+
+
+PROVIDERS: tuple[Provider, ...] = (
+    Provider(
+        name="openai",
+        label="OpenAI",
+        adapter="openai",
+        base_url="https://api.openai.com/v1",
+        key_env="OPENAI_API_KEY",
+        chat=Chat("gpt-4o-mini"),
+        embeddings=Embeddings("text-embedding-3-small", 1536, send_dimensions=True),
+        website="https://platform.openai.com",
+        verified=True,
+    ),
+    Provider(
+        name="azure_openai",
+        label="Azure OpenAI",
+        adapter="azure_openai",
+        key_env="AZURE_OPENAI_API_KEY",
+        chat=Chat("gpt-4o-mini"),
+        embeddings=Embeddings("text-embedding-3-small", 1536, send_dimensions=True),
+        website="https://learn.microsoft.com/azure/ai-services/openai/",
+        verified=True,
+        note="Models are deployment names; also set AZURE_OPENAI_ENDPOINT.",
+    ),
+    Provider(
+        name="anthropic",
+        label="Anthropic",
+        adapter="anthropic",
+        key_env="ANTHROPIC_API_KEY",
+        chat=Chat("claude-sonnet-4-5"),
+        extra="anthropic",
+        website="https://console.anthropic.com",
+        note="Chat only: pair with another provider for embeddings.",
+    ),
+    Provider(
+        name="gemini",
+        label="Google Gemini",
+        adapter="gemini",
+        key_env="GEMINI_API_KEY",
+        chat=Chat("gemini-2.0-flash"),
+        embeddings=Embeddings("gemini-embedding-001", 768),
+        extra="gemini",
+        website="https://aistudio.google.com",
+        note="GOOGLE_API_KEY is read too.",
+    ),
+    Provider(
+        name="ollama",
+        label="Ollama",
+        adapter="openai",
+        base_url="http://localhost:11434/v1",
+        requires_key=False,
+        chat=Chat("llama3.2"),
+        embeddings=Embeddings("nomic-embed-text", 768),
+        website="https://ollama.com",
+        note="Runs locally: no key, no per-token cost.",
+    ),
+    Provider(
+        name="together",
+        label="Together AI",
+        adapter="openai",
+        base_url="https://api.together.xyz/v1",
+        key_env="TOGETHER_API_KEY",
+        chat=Chat("meta-llama/Llama-3.3-70B-Instruct-Turbo"),
+        website="https://www.together.ai",
+    ),
+    Provider(
+        name="fireworks",
+        label="Fireworks AI",
+        adapter="openai",
+        base_url="https://api.fireworks.ai/inference/v1",
+        key_env="FIREWORKS_API_KEY",
+        chat=Chat("accounts/fireworks/models/llama-v3p3-70b-instruct"),
+        website="https://fireworks.ai",
+    ),
+    Provider(
+        name="openrouter",
+        label="OpenRouter",
+        adapter="openai",
+        base_url="https://openrouter.ai/api/v1",
+        key_env="OPENROUTER_API_KEY",
+        chat=Chat("openai/gpt-4o-mini"),
+        website="https://openrouter.ai",
+        note="One key for hundreds of models: name any as `openrouter:<vendor>/<model>`.",
+    ),
+    Provider(
+        name="openai_compatible",
+        label="Any OpenAI-compatible endpoint",
+        adapter="openai",
+        requires_key=False,
+        chat=Chat(""),
+        embeddings=Embeddings("", 1536, send_dimensions=True),
+        note="Bring your own: set DREAM_OPENAI_BASE_URL and a model. "
+        "OPENAI_API_KEY or DREAM_LLM_API_KEY is sent if set.",
+    ),
+    Provider(
+        name="fake",
+        label="Offline fake",
+        adapter="fake",
+        requires_key=False,
+        chat=Chat("fake"),
+        embeddings=Embeddings("fake", 256),
+        note="Deterministic heuristics for tests and demos. No network.",
+    ),
+)
+
+BY_NAME: dict[str, Provider] = {provider.name: provider for provider in PROVIDERS}
+
+LLM_PROVIDERS: tuple[str, ...] = tuple(p.name for p in PROVIDERS if p.chat is not None)
+EMBEDDING_PROVIDERS: tuple[str, ...] = tuple(
+    p.name for p in PROVIDERS if p.embeddings is not None
+)
+
+#: Which settings field holds the model name, per adapter.
+CHAT_MODEL_FIELD: dict[str, str] = {
+    "openai": "openai_chat_model",
+    "azure_openai": "azure_openai_chat_deployment",
+    "gemini": "gemini_chat_model",
+    "anthropic": "anthropic_model",
+    "fake": "",
+}
+EMBEDDING_MODEL_FIELD: dict[str, str] = {
+    "openai": "openai_embedding_model",
+    "azure_openai": "azure_openai_embedding_deployment",
+    "gemini": "gemini_embedding_model",
+    "fake": "",
+}
+EMBEDDING_DIMENSION_FIELD: dict[str, str] = {
+    "openai": "openai_embedding_dimensions",
+    "azure_openai": "azure_openai_embedding_dimensions",
+    "gemini": "gemini_embedding_dimensions",
+    "fake": "",
+}
+
+
+def get(name: str) -> Provider:
+    try:
+        return BY_NAME[name]
+    except KeyError:
+        raise KeyError(f"Unknown provider {name!r}") from None
+
+
+def chat_only_message(name: str) -> str | None:
+    """Why `name` cannot be an embedding provider, or None if it can."""
+    provider = BY_NAME.get(name)
+    if provider is None or provider.embeddings is not None:
+        return None
+    with_embeddings = ", ".join(EMBEDDING_PROVIDERS[:-1])
+    return (
+        f"{provider.label} does not offer embeddings through MemDream. Set "
+        f"DREAM_EMBEDDING_PROVIDER to one of {with_embeddings} — it does not have to "
+        "match your LLM provider."
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Vector stores
+# --------------------------------------------------------------------------- #
+
+
+@dataclass(frozen=True)
+class VectorStoreSpec:
+    name: str
+    label: str
+    #: Where `vector="<name>:<target>"` puts the target, or "" if it takes none.
+    target_field: str = ""
+    extra: str | None = None
+    #: How one user's vectors are kept apart from another's.
+    isolation: str = ""
+    website: str = ""
+
+
+VECTOR_STORES: tuple[VectorStoreSpec, ...] = (
+    VectorStoreSpec("faiss", "FAISS", "faiss_path",
+                    isolation="one index file per scope", website="https://faiss.ai"),
+    VectorStoreSpec("memory", "In-memory", "",
+                    isolation="one partition per scope; gone when the process exits"),
+    VectorStoreSpec("qdrant", "Qdrant", "qdrant_url", extra="qdrant",
+                    isolation="indexed scope payload filter", website="https://qdrant.tech"),
+    VectorStoreSpec("pgvector", "pgvector", "postgres_dsn", extra="pgvector",
+                    isolation="scope in the primary key, filtered first",
+                    website="https://github.com/pgvector/pgvector"),
+    VectorStoreSpec("chroma", "Chroma", "chroma_path", extra="chroma",
+                    isolation="scope filter in one collection", website="https://www.trychroma.com"),
+    VectorStoreSpec("pinecone", "Pinecone", "", extra="pinecone",
+                    isolation="one namespace per scope", website="https://www.pinecone.io"),
+    VectorStoreSpec("milvus", "Milvus", "", extra="milvus",
+                    isolation="scope filter", website="https://milvus.io"),
+    VectorStoreSpec("azure_search", "Azure AI Search", "", extra="azure-search",
+                    isolation="scope-prefixed ids and filter",
+                    website="https://learn.microsoft.com/azure/search/"),
+)
+
+VECTOR_BY_NAME: dict[str, VectorStoreSpec] = {spec.name: spec for spec in VECTOR_STORES}
+VECTOR_PROVIDERS: tuple[str, ...] = tuple(spec.name for spec in VECTOR_STORES)
+VECTOR_TARGET_FIELD: dict[str, str] = {spec.name: spec.target_field for spec in VECTOR_STORES}

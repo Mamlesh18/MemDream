@@ -185,8 +185,9 @@ embeddings.
 
 | Variable | Values |
 |---|---|
-| `DREAM_LLM_PROVIDER` | `azure_openai`, `openai`, `gemini`, `anthropic`, `ollama`, `together`, `fireworks`, `openrouter`, `openai_compatible`, `fake` |
-| `DREAM_EMBEDDING_PROVIDER` | `azure_openai`, `openai`, `gemini`, `ollama`, `openai_compatible`, `fake` |
+| `DREAM_LLM_PROVIDER` | any chat provider in [Providers](providers.md) |
+| `DREAM_EMBEDDING_PROVIDER` | any embedding provider in [Providers](providers.md) |
+| `DREAM_LLM_API_KEY`, `DREAM_EMBEDDING_API_KEY` | optional: a key for whichever provider is chosen. Otherwise each reads its own variable (`TOGETHER_API_KEY`, …) |
 
 `fake` is a deterministic offline provider for tests and demos.
 

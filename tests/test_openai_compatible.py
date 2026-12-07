@@ -1,10 +1,9 @@
-"""OpenAI-compatible providers: OpenAI, Ollama, Together, Fireworks.
+"""OpenAI-compatible providers: configuration resolution and key safety.
 
-These are one integration with several base URLs, not several integrations. The
-tests below are mostly about *configuration resolution* — picking the right URL,
-model and key, and failing with an actionable message when something is missing —
-because the transport itself is the shared code already covered by
-`test_llm_provider.py`.
+These are one integration with many base URLs, not many integrations. The
+tests here are about *resolution* — the right URL, model and key, and an
+actionable message when something is missing. `test_provider_registry.py` runs
+every registered provider over the wire against a fake HTTP server.
 """
 
 from __future__ import annotations
@@ -14,23 +13,34 @@ import pytest
 from memdream.engine.core.config import Settings
 from memdream.engine.core.exceptions import ProviderError
 from memdream.engine.providers.embeddings.openai_compatible import (
-    INFERENCE_ONLY,
-)
-from memdream.engine.providers.embeddings.openai_compatible import (
     from_settings as embeddings_from_settings,
 )
-from memdream.engine.providers.llm.openai_compatible import PRESETS, resolve
+from memdream.engine.providers.registry import PROVIDERS
+from memdream.engine.providers.resolve import chat_endpoint
 
 pytestmark = pytest.mark.asyncio
 
+CHAT_ONLY = sorted(p.name for p in PROVIDERS if p.chat and not p.embeddings)
+
 
 def _settings(**overrides) -> Settings:
-    base = {"env": "test", "identity_salt": "t", "openai_api_key": "sk-test"}
+    base = {"env": "test", "identity_salt": "t", "openai_api_key": "sk-test",
+            "_env_file": None}
     return Settings(**{**base, **overrides})
 
 
+@pytest.fixture(autouse=True)
+def _no_ambient_keys(monkeypatch, tmp_path):
+    """Keys exported in the developer's shell, or a .env in the working
+    directory, must not decide whether these tests pass."""
+    monkeypatch.chdir(tmp_path)
+    for provider in PROVIDERS:
+        if provider.key_env:
+            monkeypatch.delenv(provider.key_env, raising=False)
+
+
 # --------------------------------------------------------------------------- #
-# Preset resolution
+# Resolution
 # --------------------------------------------------------------------------- #
 
 
@@ -45,71 +55,94 @@ def _settings(**overrides) -> Settings:
     ],
 )
 async def test_each_named_provider_resolves_to_its_endpoint(provider, expected_host):
-    _, base_url, _, model = resolve(provider, _settings())
-    assert expected_host in base_url
-    assert model, "every preset must name a default model"
+    endpoint = chat_endpoint(provider, _settings(llm_api_key="k"))
+    assert expected_host in endpoint.base_url
+    assert endpoint.model, "every preset must name a default model"
 
 
 async def test_explicit_configuration_overrides_the_preset():
     settings = _settings(
         openai_base_url="https://my-proxy.internal/v1", openai_chat_model="my-model"
     )
-    _, base_url, _, model = resolve("openai", settings)
+    endpoint = chat_endpoint("openai", settings)
 
-    assert base_url == "https://my-proxy.internal/v1"
-    assert model == "my-model"
+    assert endpoint.base_url == "https://my-proxy.internal/v1"
+    assert endpoint.model == "my-model"
 
 
 async def test_ollama_needs_no_api_key():
     """The reason this matters: MemDream runs fully local, no key, no cost."""
-    _, base_url, api_key, model = resolve("ollama", _settings(openai_api_key=""))
+    endpoint = chat_endpoint("ollama", _settings(openai_api_key=""))
 
-    assert "localhost" in base_url
-    assert api_key == ""
-    assert model
+    assert "localhost" in endpoint.base_url
+    assert endpoint.api_key == ""
+    assert endpoint.model
 
 
-async def test_conventional_env_var_is_picked_up(monkeypatch):
-    """Someone who already exported OPENAI_API_KEY should not have to redeclare it."""
+async def test_the_providers_own_variable_is_picked_up(monkeypatch):
     monkeypatch.setenv("TOGETHER_API_KEY", "tg-from-environment")
-    _, _, api_key, _ = resolve("together", _settings(openai_api_key=""))
-    assert api_key == "tg-from-environment"
+    assert chat_endpoint("together", _settings()).api_key == "tg-from-environment"
 
 
-async def test_explicit_key_beats_the_environment(monkeypatch):
+async def test_the_providers_own_variable_is_read_from_dotenv(tmp_path):
+    """Settings read .env; a provider key kept beside them must be found too."""
+    (tmp_path / ".env").write_text("TOGETHER_API_KEY=tg-from-dotenv\n", encoding="utf-8")
+    assert chat_endpoint("together", _settings()).api_key == "tg-from-dotenv"
+
+
+async def test_an_explicit_key_beats_the_environment(monkeypatch):
     monkeypatch.setenv("TOGETHER_API_KEY", "tg-from-environment")
-    _, _, api_key, _ = resolve("together", _settings(openai_api_key="sk-explicit"))
-    assert api_key == "sk-explicit"
+    endpoint = chat_endpoint("together", _settings(llm_api_key="tg-explicit"))
+    assert endpoint.api_key == "tg-explicit"
 
 
-async def test_missing_key_names_the_variable_and_the_local_alternative(monkeypatch):
-    # Cleared explicitly: a key exported in the developer's own shell must not
-    # decide whether this test passes.
-    monkeypatch.delenv("TOGETHER_API_KEY", raising=False)
+async def test_an_openai_key_is_never_sent_to_a_third_party():
+    """OPENAI_API_KEY is exported almost everywhere. Sending it to OpenRouter
+    or Together would hand an OpenAI credential to another company."""
+    third_parties = [
+        p.name for p in PROVIDERS
+        if p.adapter == "openai" and p.requires_key and p.name != "openai"
+    ]
+    assert third_parties
+    for name in third_parties:
+        with pytest.raises(ProviderError):
+            chat_endpoint(name, _settings(openai_api_key="sk-openai-secret"))
+
+
+async def test_openai_compatible_endpoints_may_use_the_openai_key():
+    """A self-hosted proxy you configured is yours to send it to."""
+    endpoint = chat_endpoint(
+        "openai_compatible",
+        _settings(openai_base_url="http://vllm.internal/v1", openai_chat_model="m"),
+    )
+    assert endpoint.api_key == "sk-test"
+
+
+async def test_missing_key_names_the_variable_and_the_local_alternative():
     with pytest.raises(ProviderError) as exc:
-        resolve("together", _settings(openai_api_key=""))
+        chat_endpoint("together", _settings(openai_api_key=""))
 
     message = str(exc.value)
     assert "TOGETHER_API_KEY" in message
-    # An actionable error points at the way out, not just the problem.
+    assert "DREAM_LLM_API_KEY" in message
     assert "ollama" in message
 
 
 async def test_the_generic_escape_hatch_requires_full_configuration():
     with pytest.raises(ProviderError, match="base URL"):
-        resolve("openai_compatible", _settings())
+        chat_endpoint("openai_compatible", _settings())
 
-    _, base_url, _, model = resolve(
+    endpoint = chat_endpoint(
         "openai_compatible",
         _settings(openai_base_url="http://vllm.internal/v1", openai_chat_model="mistral"),
     )
-    assert base_url == "http://vllm.internal/v1"
-    assert model == "mistral"
+    assert endpoint.base_url == "http://vllm.internal/v1"
+    assert endpoint.model == "mistral"
 
 
 async def test_unknown_provider_is_rejected():
     with pytest.raises(ProviderError, match="Unknown"):
-        resolve("not-a-real-provider", _settings())
+        chat_endpoint("not-a-real-provider", _settings())
 
 
 # --------------------------------------------------------------------------- #
@@ -117,15 +150,14 @@ async def test_unknown_provider_is_rejected():
 # --------------------------------------------------------------------------- #
 
 
-@pytest.mark.parametrize("provider", sorted(INFERENCE_ONLY))
-async def test_inference_only_services_reject_embeddings_clearly(provider):
+@pytest.mark.parametrize("provider", CHAT_ONLY)
+async def test_chat_only_services_reject_embeddings_clearly(provider):
     """A puzzling 404 on the first write, turned into a clear startup message."""
     with pytest.raises(ProviderError) as exc:
         embeddings_from_settings(_settings(), provider)
 
     message = str(exc.value)
     assert "DREAM_EMBEDDING_PROVIDER" in message
-    # And it says the two do not have to match.
     assert "does not have to match" in message
 
 
@@ -171,13 +203,3 @@ async def test_embedding_provider_reports_its_dimensions():
     assert provider.dimensions == 768
     assert provider.model_name == "ollama:nomic-embed-text"
     await provider.close()
-
-
-async def test_every_llm_preset_has_a_matching_factory_branch():
-    """A preset nobody can select is dead configuration."""
-    from memdream.engine.providers.llm.factory import build_llm_provider  # noqa: F401
-
-    literal = Settings.model_fields["llm_provider"].annotation
-    selectable = set(getattr(literal, "__args__", ()))
-    for name in PRESETS:
-        assert name in selectable, f"preset {name!r} is not selectable via DREAM_LLM_PROVIDER"

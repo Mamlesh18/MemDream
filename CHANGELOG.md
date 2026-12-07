@@ -13,6 +13,32 @@ pip install memdream==0.1.2
 
 ## [Unreleased]
 
+### Added
+
+- [`docs/providers.md`](docs/providers.md): every chat, embedding and vector
+  store provider with its default model, key variable and install extra,
+  generated from one registry so it cannot go stale.
+- `DREAM_LLM_API_KEY` / `DREAM_EMBEDDING_API_KEY`: a key for whichever provider
+  is chosen.
+
+### Changed
+
+- Providers are defined once, in `memdream/engine/providers/registry.py`.
+  Settings, the SDK shorthand, the factories and the docs are all derived from
+  it, and one shared test suite runs every provider against a fake server. An
+  OpenAI-compatible provider is now a single registry entry.
+- `embeddings="anthropic"` (or any chat-only provider) now says that provider
+  has no embeddings, instead of "unknown provider".
+
+### Security
+
+- Together, Fireworks and OpenRouter no longer fall back to `OPENAI_API_KEY`.
+  Before, an exported OpenAI key was sent to them whenever their own key was
+  missing, or even when it was set (the OpenAI key won). Each third-party
+  provider now reads only its own variable (`TOGETHER_API_KEY`, …) or
+  `DREAM_LLM_API_KEY`. If you relied on `DREAM_OPENAI_API_KEY` holding a
+  Together or Fireworks key, move it to that provider's variable.
+
 ## [0.1.2] - 2026-12-04
 
 Say what to remember in code instead of prompt files. `instructions=` is now

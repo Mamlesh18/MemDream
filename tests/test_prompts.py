@@ -386,7 +386,8 @@ def test_ordinary_settings_pass_through_untouched():
     ("shorthand", "match"),
     [
         ({"llm": "nope:x"}, "Unknown LLM provider"),
-        ({"embeddings": "anthropic:x"}, "Unknown embedding provider"),
+        ({"embeddings": "nope:x"}, "Unknown embedding provider"),
+        ({"embeddings": "anthropic:x"}, "does not offer embeddings"),
         ({"vector": "elasticsearch:x"}, "Unknown vector store provider"),
         ({"database": "mysql://localhost/db"}, "Unrecognised database"),
         ({"embeddings": "openai:model:big"}, "must be a number"),
