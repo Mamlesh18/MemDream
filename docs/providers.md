@@ -39,6 +39,16 @@ a PR that flips `verified=True` in the registry is very welcome.
 | Together AI | `together` | `meta-llama/Llama-3.3-70B-Instruct-Turbo` | `TOGETHER_API_KEY` | included | offline | — |
 | Fireworks AI | `fireworks` | `accounts/fireworks/models/llama-v3p3-70b-instruct` | `FIREWORKS_API_KEY` | included | offline | — |
 | OpenRouter | `openrouter` | `openai/gpt-4o-mini` | `OPENROUTER_API_KEY` | included | offline | One key for hundreds of models: name any as `openrouter:<vendor>/<model>`. |
+| Groq | `groq` | `llama-3.3-70b-versatile` | `GROQ_API_KEY` | included | offline | — |
+| DeepSeek | `deepseek` | — | `DEEPSEEK_API_KEY` | included | offline | Name a current model: `deepseek:<model>` (models were renamed in 2026). |
+| Mistral AI | `mistral` | `mistral-small-latest` | `MISTRAL_API_KEY` | included | offline | — |
+| xAI (Grok) | `xai` | — | `XAI_API_KEY` | included | offline | Name a model: `xai:<model>`. GET /v1/models lists yours. |
+| Cerebras | `cerebras` | `gpt-oss-120b` | `CEREBRAS_API_KEY` | included | offline | — |
+| DeepInfra | `deepinfra` | — | `DEEPINFRA_API_KEY` | included | offline | Name a chat model: `deepinfra:<org>/<model>`. |
+| SambaNova | `sambanova` | — | `SAMBANOVA_API_KEY` | included | offline | Name a model: `sambanova:<model>`. |
+| Hugging Face Inference Providers | `huggingface` | — | `HF_TOKEN` | included | offline | Name a model, optionally pinned to a provider: `huggingface:<org>/<model>[:<provider>]`. |
+| LM Studio | `lmstudio` | — | none | included | offline | Runs locally. Name the loaded model; for embeddings give its width: `lmstudio:<model>:<dimensions>`. |
+| vLLM | `vllm` | — | `VLLM_API_KEY` | included | offline | Self-hosted. Name the served model; for embeddings give its width. VLLM_API_KEY is sent if the server was started with --api-key. |
 | Any OpenAI-compatible endpoint | `openai_compatible` | — | none | included | offline | Bring your own: set DREAM_OPENAI_BASE_URL and a model. OPENAI_API_KEY or DREAM_LLM_API_KEY is sent if set. |
 | Offline fake | `fake` | `fake` | none | included | offline | Deterministic heuristics for tests and demos. No network. |
 
@@ -50,10 +60,15 @@ a PR that flips `verified=True` in the registry is very welcome.
 | Azure OpenAI | `azure_openai` | `text-embedding-3-small` | 1536 | `AZURE_OPENAI_API_KEY` | yes |
 | Google Gemini | `gemini` | `gemini-embedding-001` | 768 | `GEMINI_API_KEY` | offline |
 | Ollama | `ollama` | `nomic-embed-text` | 768 | none | offline |
+| Together AI | `together` | `BAAI/bge-base-en-v1.5` | 768 | `TOGETHER_API_KEY` | offline |
+| Mistral AI | `mistral` | `mistral-embed` | 1024 | `MISTRAL_API_KEY` | offline |
+| DeepInfra | `deepinfra` | `BAAI/bge-large-en-v1.5` | 1024 | `DEEPINFRA_API_KEY` | offline |
+| LM Studio | `lmstudio` | — | 0 | none | offline |
+| vLLM | `vllm` | — | 0 | `VLLM_API_KEY` | offline |
 | Any OpenAI-compatible endpoint | `openai_compatible` | — | 1536 | none | offline |
 | Offline fake | `fake` | `fake` | 256 | none | offline |
 
-Chat only, no embeddings: Anthropic, Together AI, Fireworks AI, OpenRouter.
+Chat only, no embeddings: Anthropic, Fireworks AI, OpenRouter, Groq, DeepSeek, xAI (Grok), Cerebras, SambaNova, Hugging Face Inference Providers.
 
 ## Vector stores (`vector=`)
 

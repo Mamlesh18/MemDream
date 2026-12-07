@@ -20,6 +20,10 @@ pip install memdream==0.1.2
   generated from one registry so it cannot go stale.
 - `DREAM_LLM_API_KEY` / `DREAM_EMBEDDING_API_KEY`: a key for whichever provider
   is chosen.
+- Ten more providers, each one registry entry: Groq, DeepSeek, Mistral (chat
+  and embeddings), xAI, Cerebras, DeepInfra (chat and embeddings), SambaNova,
+  Hugging Face Inference Providers, and local LM Studio and vLLM (chat and
+  embeddings). Together AI gains embeddings. Aliases: `grok`, `hf`, `lm-studio`, `mistralai`.
 
 ### Changed
 
@@ -27,6 +31,8 @@ pip install memdream==0.1.2
   Settings, the SDK shorthand, the factories and the docs are all derived from
   it, and one shared test suite runs every provider against a fake server. An
   OpenAI-compatible provider is now a single registry entry.
+- `llm="vllm"` is now the vLLM provider (localhost:8000) rather than an alias
+  for `openai_compatible`.
 - `embeddings="anthropic"` (or any chat-only provider) now says that provider
   has no embeddings, instead of "unknown provider".
 
