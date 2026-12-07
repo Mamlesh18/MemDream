@@ -490,7 +490,7 @@ memdream/
   embedded.py          MemDream / AsyncMemDream — the library, in-process
   client.py            DreamClient / AsyncDreamClient — same surface over HTTP
   models.py            return types shared by both
-  __main__.py          `python -m memdream prompts ./prompts`
+  __main__.py          `python -m memdream prompts ./prompts`, `inspect --user`
 
 memdream/engine/
   container.py         composition root — the only place providers are constructed
