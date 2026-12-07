@@ -134,6 +134,7 @@ PROVIDERS: tuple[Provider, ...] = (
         base_url="https://api.together.xyz/v1",
         key_env="TOGETHER_API_KEY",
         chat=Chat("meta-llama/Llama-3.3-70B-Instruct-Turbo"),
+        embeddings=Embeddings("BAAI/bge-base-en-v1.5", 768),
         website="https://www.together.ai",
     ),
     Provider(

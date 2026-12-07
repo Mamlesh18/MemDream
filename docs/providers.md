@@ -60,6 +60,7 @@ a PR that flips `verified=True` in the registry is very welcome.
 | Azure OpenAI | `azure_openai` | `text-embedding-3-small` | 1536 | `AZURE_OPENAI_API_KEY` | yes |
 | Google Gemini | `gemini` | `gemini-embedding-001` | 768 | `GEMINI_API_KEY` | offline |
 | Ollama | `ollama` | `nomic-embed-text` | 768 | none | offline |
+| Together AI | `together` | `BAAI/bge-base-en-v1.5` | 768 | `TOGETHER_API_KEY` | offline |
 | Mistral AI | `mistral` | `mistral-embed` | 1024 | `MISTRAL_API_KEY` | offline |
 | DeepInfra | `deepinfra` | `BAAI/bge-large-en-v1.5` | 1024 | `DEEPINFRA_API_KEY` | offline |
 | LM Studio | `lmstudio` | — | 0 | none | offline |
@@ -67,7 +68,7 @@ a PR that flips `verified=True` in the registry is very welcome.
 | Any OpenAI-compatible endpoint | `openai_compatible` | — | 1536 | none | offline |
 | Offline fake | `fake` | `fake` | 256 | none | offline |
 
-Chat only, no embeddings: Anthropic, Together AI, Fireworks AI, OpenRouter, Groq, DeepSeek, xAI (Grok), Cerebras, SambaNova, Hugging Face Inference Providers.
+Chat only, no embeddings: Anthropic, Fireworks AI, OpenRouter, Groq, DeepSeek, xAI (Grok), Cerebras, SambaNova, Hugging Face Inference Providers.
 
 ## Vector stores (`vector=`)
 

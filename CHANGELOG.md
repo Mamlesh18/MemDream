@@ -23,7 +23,7 @@ pip install memdream==0.1.2
 - Ten more providers, each one registry entry: Groq, DeepSeek, Mistral (chat
   and embeddings), xAI, Cerebras, DeepInfra (chat and embeddings), SambaNova,
   Hugging Face Inference Providers, and local LM Studio and vLLM (chat and
-  embeddings). Aliases: `grok`, `hf`, `lm-studio`, `mistralai`.
+  embeddings). Together AI gains embeddings. Aliases: `grok`, `hf`, `lm-studio`, `mistralai`.
 
 ### Changed
 
