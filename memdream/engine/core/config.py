@@ -535,6 +535,16 @@ class Settings(BaseSettings):
     qdrant_api_key: str = ""
     qdrant_collection: str = "memdream"
 
+    #: Weaviate vector store. v4 talks HTTP and gRPC, and a self-hosted
+    #: instance exposes them on different ports, so the gRPC port is separate.
+    #: With an API key set, `weaviate_url` is treated as a Weaviate Cloud
+    #: cluster URL.
+    weaviate_url: str = "http://localhost:8080"
+    weaviate_grpc_port: int = 50051
+    weaviate_api_key: str = ""
+    weaviate_class_name: str = "MemDreamMemory"
+    weaviate_use_multi_tenancy: bool = True
+
     #: Weaviate vector store.
     weaviate_url: str = "http://localhost:8080"
     weaviate_api_key: str = ""

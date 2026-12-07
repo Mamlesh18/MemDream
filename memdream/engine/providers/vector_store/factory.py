@@ -137,6 +137,7 @@ def build_vector_store(
             api_key=settings.weaviate_api_key or None,
             class_name=settings.weaviate_class_name,
             dimensions=dims,
+            grpc_port=settings.weaviate_grpc_port,
             use_multi_tenancy=settings.weaviate_use_multi_tenancy,
         )
 
