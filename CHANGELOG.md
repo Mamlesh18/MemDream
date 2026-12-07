@@ -20,6 +20,9 @@ pip install memdream==0.1.2
   generated from one registry so it cannot go stale.
 - `DREAM_LLM_API_KEY` / `DREAM_EMBEDDING_API_KEY`: a key for whichever provider
   is chosen.
+- `python -m memdream inspect --user <id>`: a user's active memories, what
+  replaced the old ones, and the recent decisions with their reasons (NOOPs
+  included). Read-only; `--json` for scripts. Closes #12.
 - Ten more providers, each one registry entry: Groq, DeepSeek, Mistral (chat
   and embeddings), xAI, Cerebras, DeepInfra (chat and embeddings), SambaNova,
   Hugging Face Inference Providers, and local LM Studio and vLLM (chat and

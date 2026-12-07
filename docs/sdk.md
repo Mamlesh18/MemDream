@@ -727,6 +727,33 @@ Each entry is an [audit operation](api.md#audit-operation). HTTP:
 [`GET /v1/memories/audit/operations`](api.md#get-v1memoriesauditoperations) and
 [`GET /v1/memories/{memoryId}/audit`](api.md#get-v1memoriesmemoryidaudit).
 
+### From the terminal: `memdream inspect`
+
+The same three views, `list`, the replaced memories and `audit`, for one user
+without writing code. It reads your `DREAM_*` settings (environment or `.env`),
+writes nothing and never calls the model:
+
+```bash
+python -m memdream inspect --user alice                 # add --agent if you scope by agent
+python -m memdream inspect --user alice --limit 50 --json
+python -m memdream inspect --user alice --database mongodb://localhost:27017/memdream
+```
+
+```text
+Active (2)
+  [profile    0.75 2026-12-07] User moved to Berlin last month.
+  [preference 0.35 2026-12-07] User prefers window seats.
+
+Replaced (1)
+  [superseded] User lives in Paris.
+      -> User moved to Berlin last month.
+
+Last 4 decisions (newest first)
+  2026-12-07 07:30:45  NOOP      I prefer window seats.
+      why: exact duplicate of mem_4e0f490fe8114fcfbaba55b4
+  ...
+```
+
 ---
 
 ## Dream
