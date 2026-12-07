@@ -12,7 +12,7 @@ So the SDK accepts a shorthand instead:
         embeddings="openai:text-embedding-3-small",
         vector="faiss:./data/faiss",
         database="mongodb://localhost:27017/memdream",
-        prompts="./prompts",
+        instructions="What to remember in your product ...",
     )
 
 Each expands to the settings fields that provider actually reads. Anything not
@@ -29,6 +29,7 @@ from __future__ import annotations
 from typing import Any
 
 from memdream.engine.core.exceptions import ConfigurationError
+from memdream.engine.providers import registry as _registry
 
 #: Spellings people reach for, mapped to the provider MemDream knows.
 ALIASES: dict[str, str] = {
@@ -43,49 +44,23 @@ ALIASES: dict[str, str] = {
     "custom": "openai_compatible",
 }
 
-#: Which field holds the chat model, per provider. Everything that speaks the
-#: OpenAI wire format shares one set of fields.
+#: Which field holds each provider's model, derived from the registry so a
+#: provider added there is usable here with no further edits.
 LLM_MODEL_FIELD: dict[str, str] = {
-    "openai": "openai_chat_model",
-    "ollama": "openai_chat_model",
-    "together": "openai_chat_model",
-    "fireworks": "openai_chat_model",
-    "openrouter": "openai_chat_model",
-    "openai_compatible": "openai_chat_model",
-    "azure_openai": "azure_openai_chat_deployment",
-    "gemini": "gemini_chat_model",
-    "anthropic": "anthropic_model",
-    "fake": "",
+    name: _registry.CHAT_MODEL_FIELD[_registry.BY_NAME[name].adapter]
+    for name in _registry.LLM_PROVIDERS
 }
-
 EMBEDDING_MODEL_FIELD: dict[str, str] = {
-    "openai": "openai_embedding_model",
-    "ollama": "openai_embedding_model",
-    "openai_compatible": "openai_embedding_model",
-    "azure_openai": "azure_openai_embedding_deployment",
-    "gemini": "gemini_embedding_model",
-    "fake": "",
+    name: _registry.EMBEDDING_MODEL_FIELD[_registry.BY_NAME[name].adapter]
+    for name in _registry.EMBEDDING_PROVIDERS
 }
-
 EMBEDDING_DIMENSION_FIELD: dict[str, str] = {
-    "openai": "openai_embedding_dimensions",
-    "ollama": "openai_embedding_dimensions",
-    "openai_compatible": "openai_embedding_dimensions",
-    "azure_openai": "azure_openai_embedding_dimensions",
-    "gemini": "gemini_embedding_dimensions",
+    name: _registry.EMBEDDING_DIMENSION_FIELD[_registry.BY_NAME[name].adapter]
+    for name in _registry.EMBEDDING_PROVIDERS
 }
 
 #: Where a vector store's one positional argument goes.
-VECTOR_TARGET_FIELD: dict[str, str] = {
-    "faiss": "faiss_path",
-    "qdrant": "qdrant_url",
-    "pgvector": "postgres_dsn",
-    "chroma": "chroma_path",
-    "memory": "",
-    "pinecone": "",
-    "milvus": "",
-    "azure_search": "",
-}
+VECTOR_TARGET_FIELD: dict[str, str] = dict(_registry.VECTOR_TARGET_FIELD)
 
 #: The keywords this module understands.
 SHORTHAND_KEYS: tuple[str, ...] = ("llm", "embeddings", "vector", "database", "prompts")
@@ -129,6 +104,9 @@ def expand(overrides: dict[str, Any]) -> dict[str, Any]:
     embeddings = overrides.get("embeddings")
     if embeddings:
         provider, rest = _split(str(embeddings), "embeddings")
+        chat_only = _registry.chat_only_message(provider)
+        if chat_only:
+            raise ConfigurationError(chat_only, details={"provider": provider})
         _known(provider, EMBEDDING_MODEL_FIELD, "embedding")
         resolved["embedding_provider"] = provider
         model, _, dimensions = rest.partition(":")
@@ -141,7 +119,9 @@ def expand(overrides: dict[str, Any]) -> dict[str, Any]:
                     f"Embedding width must be a number, got {dimensions!r}. "
                     "Expected 'provider:model' or 'provider:model:dimensions'."
                 )
-            resolved[EMBEDDING_DIMENSION_FIELD[provider]] = int(dimensions)
+            field = EMBEDDING_DIMENSION_FIELD[provider]
+            if field:
+                resolved[field] = int(dimensions)
 
     vector = overrides.get("vector")
     if vector:

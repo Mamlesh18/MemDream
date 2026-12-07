@@ -29,6 +29,18 @@ from pydantic_settings import (
     SettingsConfigDict,
 )
 
+from memdream.engine.providers.registry import (
+    EMBEDDING_PROVIDERS,
+    LLM_PROVIDERS,
+    VECTOR_PROVIDERS,
+)
+
+#: Built from `memdream.engine.providers.registry`, the one place providers are
+#: listed. Adding a provider there makes it selectable here.
+LLMProviderName = Literal[LLM_PROVIDERS]  # type: ignore[valid-type]
+EmbeddingProviderName = Literal[EMBEDDING_PROVIDERS]  # type: ignore[valid-type]
+VectorProviderName = Literal[VECTOR_PROVIDERS]  # type: ignore[valid-type]
+
 
 def _parse_string_list(value: Any) -> Any:
     """Accept a comma-separated string, a JSON array, or an actual list.
@@ -505,10 +517,7 @@ class Settings(BaseSettings):
     #:                previous spelling.
     queue_provider: Literal["inline", "embedded", "database", "mongo"] = "inline"
 
-    vector_provider: Literal[
-        "faiss", "memory", "qdrant", "pgvector", "chroma", "pinecone", "milvus",
-        "azure_search",
-    ] = "faiss"
+    vector_provider: VectorProviderName = "faiss"
     faiss_path: str = "./data/faiss"
     faiss_max_loaded_indexes: int = 128
 
@@ -557,13 +566,19 @@ class Settings(BaseSettings):
     # LLM and embeddings are chosen independently on purpose: several services
     # do chat but not embeddings (Anthropic, Fireworks), so "Claude for chat,
     # OpenAI for embeddings" is a normal and common pairing.
-    llm_provider: Literal[
-        "azure_openai", "openai", "ollama", "together", "fireworks", "openrouter",
-        "openai_compatible", "gemini", "anthropic", "fake",
-    ] = "azure_openai"
-    embedding_provider: Literal[
-        "azure_openai", "openai", "ollama", "openai_compatible", "gemini", "fake"
-    ] = "azure_openai"
+    #
+    # The names come from `memdream/engine/providers/registry.py`; see
+    # docs/providers.md for the full list.
+    llm_provider: LLMProviderName = "azure_openai"
+    embedding_provider: EmbeddingProviderName = "azure_openai"
+
+    #: An explicit key for the chosen LLM or embedding provider, whichever it
+    #: is. Otherwise each provider reads its own conventional variable
+    #: (GROQ_API_KEY, TOGETHER_API_KEY, ...). A third-party provider never
+    #: falls back to OPENAI_API_KEY, which would send an OpenAI key to another
+    #: company's server.
+    llm_api_key: str = ""
+    embedding_api_key: str = ""
 
     # Read from the *unprefixed* `AZURE_OPENAI_*` names — the conventional
     # spelling, and what every Azure tutorial and `.env.example` uses. Without
@@ -628,10 +643,10 @@ class Settings(BaseSettings):
 
     # --- OpenAI-compatible endpoints -------------------------------------- #
     #
-    # Shared by openai / ollama / together / fireworks / openrouter. Leave blank to
-    # accept the preset for the chosen provider; set to override. The
-    # unprefixed OPENAI_API_KEY is also read, since that is what everyone
-    # already has exported.
+    # Base URL and model fields are shared by every provider that speaks the
+    # OpenAI wire format (see the registry). Leave blank to accept the
+    # provider's defaults; set to override. The key here is OpenAI's own, and
+    # is sent only to OpenAI or to an `openai_compatible` endpoint you name.
     openai_api_key: str = Field(
         default="",
         validation_alias=AliasChoices(

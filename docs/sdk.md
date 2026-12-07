@@ -197,12 +197,9 @@ mem = MemDream(
 | `database` | a connection string | the store and its DSN |
 | `prompts` | `{name: text}`, or a directory path | inline prompts or `prompts_dir`, replacing those steps' built-in rules |
 
-Providers: `openai`, `azure`, `gemini`, `anthropic` (chat only),
-`ollama`, `together`, `fireworks`, `openrouter` (chat only), `openai_compatible`,
-`fake`. Vector stores:
-`faiss`, `memory`, `qdrant`, `pgvector`, `chroma`, `pinecone`, `milvus`,
-`azure_search`. A name nobody has is an error, not a silent fallback — as is a
-misspelt keyword.
+Every provider and vector store, with its default model, key variable and
+install extra, is listed in [Providers](providers.md). A name nobody has is an
+error, not a silent fallback — as is a misspelt keyword.
 
 **API keys stay in the environment**, so they never reach source control:
 

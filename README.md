@@ -280,10 +280,12 @@ MemDream(
 
 | Piece | Options | Key from |
 |---|---|---|
-| LLM | OpenAI · Azure OpenAI · Anthropic · Gemini · Ollama · Together · Fireworks · OpenRouter · any OpenAI-compatible endpoint | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`, `OPENROUTER_API_KEY`, `AZURE_OPENAI_*` |
+| LLM | OpenAI · Azure OpenAI · Anthropic · Gemini · Ollama · Together · Fireworks · OpenRouter · any OpenAI-compatible endpoint | each provider's own variable: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, … |
 | Embeddings | OpenAI · Azure OpenAI · Gemini · Ollama · any OpenAI-compatible endpoint | same |
 | Database | `memory` (no server, for trying it) · MongoDB · PostgreSQL | — |
 | Vector index | FAISS (default, local files) · in-memory · Qdrant · pgvector · Chroma · Pinecone · Milvus · Azure AI Search | — |
+
+Every provider, its default model, key variable and install extra: [`docs/providers.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/providers.md).
 
 Anthropic has no embeddings API, so pair it with another embedder.
 Ollama gives a fully local setup with no key and no per-token cost.
@@ -468,7 +470,8 @@ the REST endpoints: [`docs/self-hosting.md`](https://github.com/Mamlesh18/MemDre
 |---|---|
 | [`docs/sdk.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/sdk.md) | Every method and argument — start here |
 | [`docs/benchmarks.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/benchmarks.md) | Evaluation results and how to reproduce them |
-| [`docs/prompts.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/prompts.md) | Writing your own prompts |
+| [`docs/prompts.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/prompts.md) | Instructions, and replacing a step's prompt |
+| [`docs/providers.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/providers.md) | Every LLM, embedding and vector store provider |
 | [`docs/concepts.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/concepts.md) | Scope, the memory lifecycle, ranking and Dream |
 | [`config/dream.yaml`](https://github.com/Mamlesh18/MemDream/blob/main/config/dream.yaml) | Every tunable, annotated |
 | [`examples/`](https://github.com/Mamlesh18/MemDream/blob/main/examples/) | Runnable integrations |
