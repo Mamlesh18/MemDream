@@ -107,7 +107,19 @@ def _keyed(provider, monkeypatch) -> dict:
         overrides["openai_api_key"] = "sk-openai-must-not-leak"
     elif provider.name in ("openai", "openai_compatible"):
         overrides["openai_api_key"] = f"key-for-{provider.name}"
+    # Providers that make you name a model (or an embedding width).
+    if provider.chat is not None and not provider.chat.model:
+        overrides.setdefault("openai_chat_model", "named-chat")
+    if provider.embeddings is not None:
+        if not provider.embeddings.model:
+            overrides.setdefault("openai_embedding_model", "named-embed")
+        if not provider.embeddings.dimensions:
+            overrides["openai_embedding_dimensions"] = 8
     return overrides
+
+
+def _chat_model(provider, overrides: dict) -> str:
+    return provider.chat.model or overrides["openai_chat_model"]
 
 
 # --------------------------------------------------------------------------- #
@@ -120,7 +132,8 @@ def _keyed(provider, monkeypatch) -> dict:
 async def test_every_chat_provider_speaks_to_its_own_endpoint(provider, wire, monkeypatch):
     from memdream.engine.providers.llm.factory import build_llm_provider
 
-    llm = build_llm_provider(_settings(llm_provider=provider.name, **_keyed(provider, monkeypatch)))
+    overrides = _keyed(provider, monkeypatch)
+    llm = build_llm_provider(_settings(llm_provider=provider.name, **overrides))
     result = await llm.generate_json(system="s", user="u", response_model=Answer)
     await llm.close()
 
@@ -136,7 +149,7 @@ async def test_every_chat_provider_speaks_to_its_own_endpoint(provider, wire, mo
     assert "sk-openai-must-not-leak" not in sent_key
 
     body = json.loads(request.content)
-    assert body["model"] == (provider.chat.model or CUSTOM["openai_chat_model"])
+    assert body["model"] == _chat_model(provider, overrides)
     assert ("response_format" in body) == provider.chat.json_mode
 
 
@@ -145,14 +158,16 @@ async def test_every_chat_provider_speaks_to_its_own_endpoint(provider, wire, mo
 async def test_every_embedding_provider_speaks_to_its_own_endpoint(provider, wire, monkeypatch):
     from memdream.engine.providers.embeddings.factory import build_embedding_provider
 
-    wire.dimensions = provider.embeddings.dimensions
+    overrides = _keyed(provider, monkeypatch)
+    width = provider.embeddings.dimensions or overrides["openai_embedding_dimensions"]
+    wire.dimensions = width
     embedder = build_embedding_provider(
-        _settings(embedding_provider=provider.name, **_keyed(provider, monkeypatch))
+        _settings(embedding_provider=provider.name, **overrides)
     )
     vector = await embedder.embed("hello")
     await embedder.close()
 
-    assert len(vector) == provider.embeddings.dimensions == embedder.dimensions
+    assert len(vector) == width == embedder.dimensions
     request = wire.requests[0]
     expected = urlparse(provider.base_url or CUSTOM["openai_base_url"])
     assert request.url.host == expected.hostname
@@ -160,7 +175,7 @@ async def test_every_embedding_provider_speaks_to_its_own_endpoint(provider, wir
     assert "sk-openai-must-not-leak" not in request.headers["authorization"]
 
     body = json.loads(request.content)
-    assert body["model"] == (provider.embeddings.model or CUSTOM["openai_embedding_model"])
+    assert body["model"] == (provider.embeddings.model or overrides["openai_embedding_model"])
     assert ("dimensions" in body) == provider.embeddings.send_dimensions
 
 
@@ -239,3 +254,41 @@ def test_the_providers_page_is_up_to_date():
     assert DOC_PATH.read_text(encoding="utf-8") == render(), (
         "docs/providers.md is stale: run python -m memdream.engine.providers.docs"
     )
+
+
+@pytest.mark.parametrize(
+    "provider", [p for p in OPENAI_CHAT if not p.chat.model and p.name != "openai_compatible"],
+    ids=lambda p: p.name,
+)
+def test_a_provider_without_a_safe_default_asks_for_a_model(provider, monkeypatch):
+    from memdream.engine.core.exceptions import ProviderError
+    from memdream.engine.providers.resolve import chat_endpoint
+
+    if provider.key_env:
+        monkeypatch.setenv(provider.key_env, "k")
+    with pytest.raises(ProviderError, match=f"{provider.name}:<model>"):
+        chat_endpoint(provider.name, _settings())
+
+
+@pytest.mark.parametrize(
+    "provider", [p for p in OPENAI_EMBEDDINGS if not p.embeddings.dimensions],
+    ids=lambda p: p.name,
+)
+def test_a_local_embedding_model_must_state_its_width(provider):
+    from memdream.engine.core.exceptions import ProviderError
+    from memdream.engine.providers.resolve import embedding_endpoint
+
+    with pytest.raises(ProviderError, match="<dimensions>"):
+        embedding_endpoint(provider.name, _settings(openai_embedding_model="m"))
+
+    resolved = expand({"embeddings": f"{provider.name}:nomic:768"})
+    endpoint = embedding_endpoint(provider.name, _settings(**{
+        k: v for k, v in resolved.items() if k != "embedding_provider"
+    }))
+    assert (endpoint.model, endpoint.dimensions) == ("nomic", 768)
+
+
+@pytest.mark.parametrize(("alias", "name"), [("grok", "xai"), ("hf", "huggingface"),
+                                             ("lm-studio", "lmstudio"), ("mistralai", "mistral")])
+def test_common_spellings_resolve(alias, name):
+    assert expand({"llm": f"{alias}:m"})["llm_provider"] == name

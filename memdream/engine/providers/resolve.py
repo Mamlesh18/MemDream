@@ -105,6 +105,11 @@ def embedding_endpoint(name: str, settings: Settings) -> Endpoint:
             f"{provider.label} needs DREAM_OPENAI_BASE_URL and an embedding model: "
             f"embeddings=\"{name}:<model>\" or DREAM_OPENAI_EMBEDDING_MODEL."
         )
+    if not dimensions:
+        raise ProviderError(
+            f"{provider.label} embeddings need their width, which depends on the model: "
+            f"embeddings=\"{name}:<model>:<dimensions>\" or DREAM_OPENAI_EMBEDDING_DIMENSIONS."
+        )
     key = api_key(provider, settings, "embedding")
     _require(provider, key, "embedding")
     return Endpoint(provider, base_url, key, model, dimensions)
