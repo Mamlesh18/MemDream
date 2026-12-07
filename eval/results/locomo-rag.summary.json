@@ -1,0 +1,73 @@
+{
+  "benchmark": "LoCoMo",
+  "system": "rag",
+  "tag": "rag",
+  "date": "2026-12-01",
+  "conversations": [
+    "conv-26",
+    "conv-30",
+    "conv-41",
+    "conv-42",
+    "conv-43",
+    "conv-44",
+    "conv-47",
+    "conv-48",
+    "conv-49",
+    "conv-50"
+  ],
+  "memoryModel": null,
+  "answerModel": "gpt-4o-mini",
+  "judgeModel": "gpt-4o-mini",
+  "k": 10,
+  "autoDream": null,
+  "overall": {
+    "n": 1540,
+    "j": 62.8,
+    "f1": 54.3
+  },
+  "byCategory": {
+    "multi-hop": {
+      "n": 282,
+      "j": 36.5,
+      "f1": 38.4
+    },
+    "temporal": {
+      "n": 321,
+      "j": 61.7,
+      "f1": 55.9
+    },
+    "open-domain": {
+      "n": 96,
+      "j": 37.5,
+      "f1": 22.1
+    },
+    "single-hop": {
+      "n": 841,
+      "j": 74.9,
+      "f1": 62.7
+    }
+  },
+  "meanContextChars": 3635,
+  "ingestSeconds": 16,
+  "totalSeconds": 216,
+  "answerAndJudgeUsage": {
+    "tokens": {
+      "text-embedding-3-small": {
+        "prompt": 260912,
+        "completion": 0
+      },
+      "gpt-4o-mini": {
+        "prompt": 1823093,
+        "completion": 20656
+      }
+    },
+    "estimatedCostUsd": 0.2911
+  },
+  "system_details": {
+    "retrievedLines": 20,
+    "searchLatencyMs": {
+      "p50": 12218,
+      "p95": 23142
+    }
+  }
+}

@@ -1,0 +1,539 @@
+{
+  "provider": "openai",
+  "mode": "decision",
+  "suites": [
+    {
+      "name": "synthesis",
+      "total": 50,
+      "passed": 38,
+      "accuracy": 0.76,
+      "actionAccuracy": 0.76,
+      "cases": [
+        {
+          "id": "syn_01",
+          "expected": "SYNTHESIZE",
+          "actual": "SYNTHESIZE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 6564.32,
+          "produced": "User prefers to work and schedule meetings in the early morning.",
+          "reason": ""
+        },
+        {
+          "id": "syn_02",
+          "expected": "SYNTHESIZE",
+          "actual": "SYNTHESIZE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 6331.72,
+          "produced": "User runs long distances every weekend and trains for a marathon, indicating a commitment to long-distance running.",
+          "reason": ""
+        },
+        {
+          "id": "syn_03",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: completed)"
+          ],
+          "latencyMs": 1218.73,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_04",
+          "expected": "SYNTHESIZE",
+          "actual": "SYNTHESIZE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 6072.95,
+          "produced": "User actively participates in code reviews by giving detailed feedback, reviewing pull requests daily, and conducting weekly architecture reviews.",
+          "reason": ""
+        },
+        {
+          "id": "syn_05",
+          "expected": "SYNTHESIZE",
+          "actual": "SYNTHESIZE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4981.34,
+          "produced": "User utilizes AWS, Terraform, and Kubernetes for managing cloud services and infrastructure.",
+          "reason": ""
+        },
+        {
+          "id": "syn_06",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: completed)"
+          ],
+          "latencyMs": 1320.11,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_07",
+          "expected": "SYNTHESIZE",
+          "actual": "SYNTHESIZE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5243.33,
+          "produced": "User avoids dairy and peanuts and follows a vegetarian diet.",
+          "reason": ""
+        },
+        {
+          "id": "syn_08",
+          "expected": "SYNTHESIZE",
+          "actual": "SYNTHESIZE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5136.42,
+          "produced": "User practices languages daily, including Japanese and previously Spanish.",
+          "reason": ""
+        },
+        {
+          "id": "syn_09",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: completed)"
+          ],
+          "latencyMs": 1278.27,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_10",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: completed)"
+          ],
+          "latencyMs": 1229.88,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_11",
+          "expected": "SYNTHESIZE",
+          "actual": "SYNTHESIZE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5645.7,
+          "produced": "User writes in multiple programming languages including Go, Rust, and Python.",
+          "reason": ""
+        },
+        {
+          "id": "syn_12",
+          "expected": "SYNTHESIZE",
+          "actual": "SYNTHESIZE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5971.09,
+          "produced": "User maintains a reading list, takes notes on everything they read, and reads non-fiction before bed.",
+          "reason": ""
+        },
+        {
+          "id": "syn_13",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: completed)"
+          ],
+          "latencyMs": 1211.35,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_14",
+          "expected": "SYNTHESIZE",
+          "actual": "SYNTHESIZE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 6140.79,
+          "produced": "User prefers command-line tools and minimalistic interfaces, as evidenced by their preference for the terminal, a tiling window manager, and Neovim, along with a preference for dark mode.",
+          "reason": ""
+        },
+        {
+          "id": "syn_15",
+          "expected": "SYNTHESIZE",
+          "actual": "SYNTHESIZE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 6299.21,
+          "produced": "User follows a structured training regimen that includes long distance runs on weekends and interval training on Tuesdays, all aimed at achieving a sub-four-hour marathon.",
+          "reason": ""
+        },
+        {
+          "id": "syn_16",
+          "expected": "SYNTHESIZE",
+          "actual": "SYNTHESIZE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5877.59,
+          "produced": "User prefers asynchronous communication methods and avoids meetings unless they have a clear agenda.",
+          "reason": ""
+        },
+        {
+          "id": "syn_17",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: completed)"
+          ],
+          "latencyMs": 1367.37,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_18",
+          "expected": "SYNTHESIZE",
+          "actual": "SYNTHESIZE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 6450.65,
+          "produced": "User is pursuing speaking opportunities in the tech community, as evidenced by wanting to speak at a conference, giving a talk at a local meetup, and attending PyCon.",
+          "reason": ""
+        },
+        {
+          "id": "syn_19",
+          "expected": "SYNTHESIZE",
+          "actual": "SYNTHESIZE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5718.19,
+          "produced": "User actively supports animal welfare by donating to charities, volunteering at shelters, and fostering rescue puppies.",
+          "reason": ""
+        },
+        {
+          "id": "syn_20",
+          "expected": "SYNTHESIZE",
+          "actual": "SYNTHESIZE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5926.14,
+          "produced": "User follows a rigorous code review process that includes a checklist, detailed pull request descriptions, and a limit on the size of pull requests reviewed.",
+          "reason": ""
+        },
+        {
+          "id": "syn_21",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: completed)"
+          ],
+          "latencyMs": 1280.94,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_22",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: completed)"
+          ],
+          "latencyMs": 1238.06,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_23",
+          "expected": "SYNTHESIZE",
+          "actual": "SYNTHESIZE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5436.95,
+          "produced": "User is learning music theory and practices guitar daily, indicating a commitment to improving musical skills.",
+          "reason": ""
+        },
+        {
+          "id": "syn_24",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: completed)"
+          ],
+          "latencyMs": 1239.27,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_25",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: completed)"
+          ],
+          "latencyMs": 1442.31,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_26",
+          "expected": "SYNTHESIZE",
+          "actual": "SYNTHESIZE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5978.36,
+          "produced": "User exercises in the morning before starting work and prioritizes focused work time, suggesting a structured morning routine aimed at productivity.",
+          "reason": ""
+        },
+        {
+          "id": "syn_27",
+          "expected": "SYNTHESIZE",
+          "actual": "SYNTHESIZE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5998.77,
+          "produced": "User actively engages in open source by publishing work, wanting to open source a framework, and contributing to open source projects.",
+          "reason": ""
+        },
+        {
+          "id": "syn_28",
+          "expected": "SYNTHESIZE",
+          "actual": "SYNTHESIZE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5891.74,
+          "produced": "User tracks multiple daily metrics, such as step counts, workouts, and expenses.",
+          "reason": ""
+        },
+        {
+          "id": "syn_29",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: completed)"
+          ],
+          "latencyMs": 1259.68,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_30",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: completed)"
+          ],
+          "latencyMs": 1226.55,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_31",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 773.23,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_32",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 984.37,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_33",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 783.13,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_34",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 765.82,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_35",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 753.36,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_36",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 763.16,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_37",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 788.26,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_38",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 782.63,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_39",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 775.54,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_40",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 748.4,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_41",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2282.49,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_42",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2764.01,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_43",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 1242.78,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_44",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 1280.95,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_45",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 1432.82,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_46",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2334.24,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_47",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 1069.64,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_48",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 1034.16,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_49",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 260.98,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_50",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 519.71,
+          "produced": null,
+          "reason": ""
+        }
+      ]
+    }
+  ]
+}

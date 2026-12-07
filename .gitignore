@@ -220,3 +220,10 @@ __marimo__/
 
 
 data/
+# Downloaded benchmark datasets
+eval/benchmarks/data/
+# Per-question benchmark outputs quote the datasets; keep them local
+eval/results/locomo-*.jsonl
+eval/results/longmemeval-*.jsonl
+eval/results/*.log
+eval/state/

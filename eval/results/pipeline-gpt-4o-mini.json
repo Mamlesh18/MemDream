@@ -1,0 +1,2674 @@
+{
+  "provider": "openai",
+  "mode": "pipeline",
+  "suites": [
+    {
+      "name": "add",
+      "total": 50,
+      "passed": 42,
+      "accuracy": 0.84,
+      "actionAccuracy": 0.84,
+      "cases": [
+        {
+          "id": "add_01",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 3449.46,
+          "produced": "User likes black coffee.",
+          "reason": "no related memory exists for this user"
+        },
+        {
+          "id": "add_02",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2727.89,
+          "produced": "User is learning to play the piano.",
+          "reason": "no related memory exists for this user"
+        },
+        {
+          "id": "add_03",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5134.09,
+          "produced": "User has a cat named Whiskers.",
+          "reason": "User has a cat named Whiskers, which does not conflict with the existing memory of having a dog named Rex."
+        },
+        {
+          "id": "add_04",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4417.53,
+          "produced": "User is allergic to shellfish.",
+          "reason": "User is allergic to shellfish; this fact does not conflict with the existing memory that the user is vegetarian."
+        },
+        {
+          "id": "add_05",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2557.13,
+          "produced": "User wants to learn Japanese.",
+          "reason": "no related memory exists for this user"
+        },
+        {
+          "id": "add_06",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2570.91,
+          "produced": "User has started a side project building a weather app.",
+          "reason": "no related memory exists for this user"
+        },
+        {
+          "id": "add_07",
+          "expected": "ADD",
+          "actual": "NO_EXTRACTION",
+          "passed": false,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1583.16,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "add_08",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4416.0,
+          "produced": "User usually swims on Sundays.",
+          "reason": "User's swimming behavior on Sundays is a new fact that does not conflict with existing gym attendance."
+        },
+        {
+          "id": "add_09",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2315.57,
+          "produced": "User's birthday is on the 14th of March.",
+          "reason": "no related memory exists for this user"
+        },
+        {
+          "id": "add_10",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4310.61,
+          "produced": "User prefers aisle seats on flights.",
+          "reason": "User has a new preference for aisle seats on flights, which does not conflict with the existing preference for dark mode."
+        },
+        {
+          "id": "add_11",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 7157.14,
+          "produced": "User has a daughter named Meera.",
+          "reason": "User has a daughter named Meera, which does not conflict with the existing memory of having a son named Arjun."
+        },
+        {
+          "id": "add_12",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4979.8,
+          "produced": "User can do basic woodworking.",
+          "reason": "User can do basic woodworking, which is a distinct skill from playing the guitar."
+        },
+        {
+          "id": "add_13",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4424.24,
+          "produced": "User uses Redis for caching.",
+          "reason": "User uses Redis for caching, which is a new fact that does not conflict with existing memories."
+        },
+        {
+          "id": "add_14",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2750.47,
+          "produced": "User attended the PyCon conference.",
+          "reason": "no related memory exists for this user"
+        },
+        {
+          "id": "add_15",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4456.57,
+          "produced": "User cannot travel in December.",
+          "reason": "User cannot travel in December is a new constraint that does not conflict with existing memories."
+        },
+        {
+          "id": "add_16",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4875.27,
+          "produced": "User wants to run a sub-four-hour marathon.",
+          "reason": "User has a new goal to run a sub-four-hour marathon, which does not conflict with the existing goal of learning Spanish."
+        },
+        {
+          "id": "add_17",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4181.34,
+          "produced": "User likes spicy food.",
+          "reason": "User likes spicy food, which is a distinct preference from liking Italian food."
+        },
+        {
+          "id": "add_18",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4283.15,
+          "produced": "User is mentoring two junior engineers.",
+          "reason": "User is mentoring two junior engineers, which is a new fact that does not conflict or duplicate existing memories."
+        },
+        {
+          "id": "add_19",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4710.25,
+          "produced": "User's laptop has 64 GB of RAM.",
+          "reason": "User's laptop has 64 GB of RAM."
+        },
+        {
+          "id": "add_20",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4978.55,
+          "produced": "User takes a walk after lunch every day.",
+          "reason": "User takes a walk after lunch every day, which is a distinct behavior from meditating every morning."
+        },
+        {
+          "id": "add_21",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4237.64,
+          "produced": "User's best friend Anil is a doctor.",
+          "reason": "New memory about user's best friend Anil being a doctor does not conflict with existing memory about user's manager Sarah."
+        },
+        {
+          "id": "add_22",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4588.29,
+          "produced": "User is comfortable with Terraform.",
+          "reason": "User is comfortable with Terraform, which is a new skill not previously recorded."
+        },
+        {
+          "id": "add_23",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4362.13,
+          "produced": "User is originally from Coimbatore.",
+          "reason": "User's origin from Coimbatore does not conflict with current residence in Bangalore."
+        },
+        {
+          "id": "add_24",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4989.72,
+          "produced": "User gave a talk at the local Python meetup.",
+          "reason": "User gave a talk at the local Python meetup, which is a distinct event from attending PyCon last week."
+        },
+        {
+          "id": "add_25",
+          "expected": "ADD",
+          "actual": "NO_EXTRACTION",
+          "passed": false,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1375.94,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "add_26",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4553.75,
+          "produced": "User prefers standing desks.",
+          "reason": "User has a new preference for standing desks, which does not conflict with the existing preference for morning meetings."
+        },
+        {
+          "id": "add_27",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4159.31,
+          "produced": "User does not work weekends.",
+          "reason": "User does not work weekends, which is a distinct behavior from not taking calls on Fridays."
+        },
+        {
+          "id": "add_28",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4921.0,
+          "produced": "User plans to buy a house in the next two years.",
+          "reason": "User plans to buy a house in the next two years, which is a distinct goal from the existing savings goal of 20 lakh."
+        },
+        {
+          "id": "add_29",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5074.26,
+          "produced": "User journals every Sunday evening.",
+          "reason": "User journals every Sunday evening is a new behavior that does not conflict with existing memory of reading before bed."
+        },
+        {
+          "id": "add_30",
+          "expected": "ADD",
+          "actual": "NO_EXTRACTION",
+          "passed": false,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1405.27,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "add_31",
+          "expected": "ADD",
+          "actual": "MERGE",
+          "passed": false,
+          "failures": [
+            "expected ADD, got MERGE"
+          ],
+          "latencyMs": 5207.12,
+          "produced": "User has a dog named Rex and a golden retriever named Bruno.",
+          "reason": "User has a dog named Rex and a golden retriever named Bruno, enriching the existing memory with additional detail about the user's pets."
+        },
+        {
+          "id": "add_32",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4940.62,
+          "produced": "User is learning to cook Thai food.",
+          "reason": "User is learning to cook Thai food, which does not conflict with existing preference for Italian food."
+        },
+        {
+          "id": "add_33",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4177.99,
+          "produced": "User is left-handed.",
+          "reason": "User's handedness is a new fact that does not conflict with existing memories."
+        },
+        {
+          "id": "add_34",
+          "expected": "ADD",
+          "actual": "NO_EXTRACTION",
+          "passed": false,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1414.18,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "add_35",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5099.76,
+          "produced": "User likes documentation written in Markdown.",
+          "reason": "User has a new preference for documentation written in Markdown, which does not conflict with the existing preference for written updates over meetings."
+        },
+        {
+          "id": "add_36",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4582.88,
+          "produced": "User runs a weekly architecture review.",
+          "reason": "New fact about user running a weekly architecture review; does not conflict with existing memory about code review."
+        },
+        {
+          "id": "add_37",
+          "expected": "ADD",
+          "actual": "NO_EXTRACTION",
+          "passed": false,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1314.12,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "add_38",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4270.0,
+          "produced": "User can read basic Sanskrit.",
+          "reason": "new skill in Sanskrit, no conflict with existing memory of speaking French fluently"
+        },
+        {
+          "id": "add_39",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4910.66,
+          "produced": "User wants to speak at a conference this year.",
+          "reason": "User has a new goal to speak at a conference this year, which does not conflict with the existing goal of opening source the framework."
+        },
+        {
+          "id": "add_40",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4600.18,
+          "produced": "User batches their meetings on Tuesdays.",
+          "reason": "New behavior regarding meeting batching; does not conflict with existing memory about checking email."
+        },
+        {
+          "id": "add_41",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4381.06,
+          "produced": "User's mentor Ganesh works at a research lab.",
+          "reason": "New information about user's mentor Ganesh working at a research lab; does not conflict with existing memory about co-founder Ravi."
+        },
+        {
+          "id": "add_42",
+          "expected": "ADD",
+          "actual": "NO_EXTRACTION",
+          "passed": false,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1678.08,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "add_43",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4965.87,
+          "produced": "User enjoys long-form podcasts on history.",
+          "reason": "User enjoys long-form podcasts on history; this preference does not conflict with existing preferences."
+        },
+        {
+          "id": "add_44",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4756.43,
+          "produced": "User is writing a book about distributed systems.",
+          "reason": "User is writing a book about distributed systems, which is a different project from building an analytics dashboard."
+        },
+        {
+          "id": "add_45",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4358.98,
+          "produced": "User ran their first half marathon in November.",
+          "reason": "User ran their first half marathon in November; this does not conflict with the existing memory of running 40 km per week."
+        },
+        {
+          "id": "add_46",
+          "expected": "ADD",
+          "actual": "NO_EXTRACTION",
+          "passed": false,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1453.92,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "add_47",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4975.56,
+          "produced": "User needs captions on video calls.",
+          "reason": "User needs captions on video calls is a new preference that does not conflict with existing preferences."
+        },
+        {
+          "id": "add_48",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4455.03,
+          "produced": "User is good at technical writing.",
+          "reason": "User is good at technical writing, which is a distinct skill from Kubernetes experience."
+        },
+        {
+          "id": "add_49",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 3837.08,
+          "produced": "User holds an Indian passport.",
+          "reason": "User holds an Indian passport, which does not conflict with existing memory about living in Bangalore."
+        },
+        {
+          "id": "add_50",
+          "expected": "ADD",
+          "actual": "ADD",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5020.69,
+          "produced": "User reviews their goals at the end of every quarter.",
+          "reason": "User reviews their goals at the end of every quarter is a new behavior that does not conflict with existing memory about journaling every Sunday evening."
+        }
+      ]
+    },
+    {
+      "name": "merge",
+      "total": 50,
+      "passed": 43,
+      "accuracy": 0.86,
+      "actionAccuracy": 0.86,
+      "cases": [
+        {
+          "id": "mrg_01",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5078.2,
+          "produced": "User has a dog named Rex who is a three-year-old Golden Retriever.",
+          "reason": "The new memory provides additional detail about the dog Rex, specifying that he is a three-year-old Golden Retriever, which enriches the existing memory."
+        },
+        {
+          "id": "mrg_02",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4945.52,
+          "produced": "User prefers black coffee, no sugar.",
+          "reason": "User prefers black coffee, no sugar enriches the existing memory that User likes black coffee."
+        },
+        {
+          "id": "mrg_03",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4690.67,
+          "produced": "User works at Acme as a senior backend engineer.",
+          "reason": "The new memory enriches the existing one by providing more specific details about the user's role at Acme."
+        },
+        {
+          "id": "mrg_04",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4315.22,
+          "produced": "User is allergic to peanuts and it is severe.",
+          "reason": "User is allergic to peanuts and it is severe."
+        },
+        {
+          "id": "mrg_05",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 7399.13,
+          "produced": "User speaks French fluently.",
+          "reason": "The new memory enriches the existing one by specifying fluency in French."
+        },
+        {
+          "id": "mrg_06",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5339.51,
+          "produced": "User is building a memory framework in Python with FastAPI.",
+          "reason": "The new memory enriches the existing one with more specific details about the project."
+        },
+        {
+          "id": "mrg_07",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 11056.65,
+          "produced": "User's wife is Priya.",
+          "reason": "User's wife is Priya (both memories state the same fact with slight wording differences)."
+        },
+        {
+          "id": "mrg_08",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5164.14,
+          "produced": "User prefers morning meetings, ideally before 10 AM.",
+          "reason": "User prefers morning meetings, ideally before 10 AM. This enriches the existing preference for morning meetings."
+        },
+        {
+          "id": "mrg_09",
+          "expected": "MERGE",
+          "actual": "SUPERSEDE",
+          "passed": false,
+          "failures": [
+            "expected MERGE, got SUPERSEDE"
+          ],
+          "latencyMs": 5558.63,
+          "produced": "User's production database is PostgreSQL 16 on RDS.",
+          "reason": "The new fact specifies the version of PostgreSQL as 16, making the old fact about PostgreSQL untrue."
+        },
+        {
+          "id": "mrg_10",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5460.77,
+          "produced": "User is training for the Mumbai marathon in January.",
+          "reason": "User is training for the Mumbai marathon in January, which enriches the existing memory of training for a marathon."
+        },
+        {
+          "id": "mrg_11",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5677.56,
+          "produced": "User has a cat named Whiskers who is a ginger tabby and about five years old.",
+          "reason": "User has a cat named Whiskers, who is a ginger tabby and about five years old."
+        },
+        {
+          "id": "mrg_12",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5060.61,
+          "produced": "User knows Python well, with about eight years of experience.",
+          "reason": "User knows Python well, with about eight years of experience enriches the existing memory about knowing Python."
+        },
+        {
+          "id": "mrg_13",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5025.05,
+          "produced": "User lives in Bangalore, in the Indiranagar area.",
+          "reason": "User lives in Bangalore, in the Indiranagar area, which enriches the existing memory that User lives in Bangalore."
+        },
+        {
+          "id": "mrg_14",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4860.07,
+          "produced": "User is vegetarian and does not eat eggs.",
+          "reason": "User is vegetarian and does not eat eggs, enriching the existing memory about being vegetarian."
+        },
+        {
+          "id": "mrg_15",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5222.74,
+          "produced": "User likes cricket, especially test matches.",
+          "reason": "User likes cricket, especially test matches enriches the existing memory that User likes cricket."
+        },
+        {
+          "id": "mrg_16",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 9567.77,
+          "produced": "User is working on a chatbot project for a healthcare client.",
+          "reason": "The new memory enriches the existing one with specific details about the client."
+        },
+        {
+          "id": "mrg_17",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5312.33,
+          "produced": "User runs about 40 km a week, mostly early mornings.",
+          "reason": "The new memory enriches the existing one by adding detail about the timing of the runs."
+        },
+        {
+          "id": "mrg_18",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5522.32,
+          "produced": "User drives a red Honda City, 2022 model.",
+          "reason": "User drives a Honda City and has a red Honda City, 2022 model."
+        },
+        {
+          "id": "mrg_19",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5161.53,
+          "produced": "User plays the guitar, mostly acoustic fingerstyle.",
+          "reason": "User plays the guitar, mostly acoustic fingerstyle, which enriches the existing memory that User plays the guitar."
+        },
+        {
+          "id": "mrg_20",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5123.11,
+          "produced": "User's manager, Sarah, is based in London.",
+          "reason": "User's manager is named Sarah and is based in London."
+        },
+        {
+          "id": "mrg_21",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4538.96,
+          "produced": "User prefers dark mode, especially at night.",
+          "reason": "User prefers dark mode, especially at night enriches the existing preference for dark mode."
+        },
+        {
+          "id": "mrg_22",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4823.34,
+          "produced": "User uses Kubernetes on EKS with about 40 nodes.",
+          "reason": "User uses Kubernetes on EKS with about 40 nodes, enriching the existing memory about using Kubernetes."
+        },
+        {
+          "id": "mrg_23",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5046.09,
+          "produced": "User wants to learn Spanish to a conversational level by next year.",
+          "reason": "User wants to learn Spanish, with additional detail on achieving a conversational level by next year."
+        },
+        {
+          "id": "mrg_24",
+          "expected": "MERGE",
+          "actual": "ADD",
+          "passed": false,
+          "failures": [
+            "expected MERGE, got ADD",
+            "content 'contains:iit madras' not satisfied by 'User graduated in 2018.'"
+          ],
+          "latencyMs": 4963.97,
+          "produced": "User graduated in 2018.",
+          "reason": "User graduated in 2018, which is a distinct fact from studying computer science at IIT Madras."
+        },
+        {
+          "id": "mrg_25",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4604.77,
+          "produced": "User cannot take calls on Fridays, as that is their deep work day.",
+          "reason": "User cannot take calls on Fridays, as that is their deep work day."
+        },
+        {
+          "id": "mrg_26",
+          "expected": "MERGE",
+          "actual": "SUPERSEDE",
+          "passed": false,
+          "failures": [
+            "expected MERGE, got SUPERSEDE"
+          ],
+          "latencyMs": 8384.55,
+          "produced": "User's son Arjun is in second grade.",
+          "reason": "User's son Arjun is now in second grade, making the previous age statement untrue."
+        },
+        {
+          "id": "mrg_27",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4865.17,
+          "produced": "User meditates every morning for about twenty minutes.",
+          "reason": "User meditates every morning, for about twenty minutes."
+        },
+        {
+          "id": "mrg_28",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5408.4,
+          "produced": "User's API handles roughly 2 million requests a day.",
+          "reason": "User's API handles roughly 2 million requests a day, which enriches the existing memory stating it handles millions of requests daily."
+        },
+        {
+          "id": "mrg_29",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5655.97,
+          "produced": "User likes Italian food, particularly Neapolitan pizza.",
+          "reason": "User likes Italian food and particularly Neapolitan pizza."
+        },
+        {
+          "id": "mrg_30",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4338.79,
+          "produced": "User is certified in AWS, solutions architect professional.",
+          "reason": "The new memory enriches the existing memory by specifying the certification level as 'solutions architect professional'."
+        },
+        {
+          "id": "mrg_31",
+          "expected": "MERGE",
+          "actual": "NO_EXTRACTION",
+          "passed": false,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1286.4,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "mrg_32",
+          "expected": "MERGE",
+          "actual": "SUPERSEDE",
+          "passed": false,
+          "failures": [
+            "expected MERGE, got SUPERSEDE"
+          ],
+          "latencyMs": 4796.21,
+          "produced": "User is 34 years old.",
+          "reason": "User is 34 years old, which makes the previous memory stating User is in their thirties untrue."
+        },
+        {
+          "id": "mrg_33",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5123.12,
+          "produced": "User reads before bed, usually non-fiction.",
+          "reason": "User reads before bed, usually non-fiction."
+        },
+        {
+          "id": "mrg_34",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5452.86,
+          "produced": "User has a hard stop at 6 PM every day for school pickup.",
+          "reason": "User has a hard stop at 6 PM every day for school pickup, which enriches the existing memory about the hard stop at 6 PM."
+        },
+        {
+          "id": "mrg_35",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5531.01,
+          "produced": "User's company is a Series B company with about 150 employees.",
+          "reason": "User's company is Series B funded and has about 150 employees."
+        },
+        {
+          "id": "mrg_36",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4338.51,
+          "produced": "User prefers written updates over meetings, ideally in Slack.",
+          "reason": "User prefers written updates over meetings, ideally in Slack."
+        },
+        {
+          "id": "mrg_37",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4801.4,
+          "produced": "User knows Kubernetes and has run it in production for four years.",
+          "reason": "User knows Kubernetes, and the new memory adds the detail of running it in production for four years."
+        },
+        {
+          "id": "mrg_38",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 8276.93,
+          "produced": "User has a brother named Karthik who lives in Singapore.",
+          "reason": "User's brother Karthik lives in Singapore and User has a brother named Karthik."
+        },
+        {
+          "id": "mrg_39",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 6517.86,
+          "produced": "User wants to publish the framework as open source under Apache 2.0.",
+          "reason": "User wants to publish the framework as open source under Apache 2.0, which enriches the existing goal of open sourcing the framework."
+        },
+        {
+          "id": "mrg_40",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4845.38,
+          "produced": "User checks email twice a day, at 10 AM and at 4 PM.",
+          "reason": "User checks email twice a day, at 10 AM and at 4 PM, enriches the existing memory about checking email twice a day."
+        },
+        {
+          "id": "mrg_41",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5643.82,
+          "produced": "User's test suite has around 4000 tests and takes 12 minutes to run.",
+          "reason": "User's test suite takes 12 minutes to run and has around 4000 tests."
+        },
+        {
+          "id": "mrg_42",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 6175.08,
+          "produced": "User is a backend engineer and mostly works with distributed systems.",
+          "reason": "User's work focus is enriched by specifying that they mostly work with distributed systems, complementing their role as a backend engineer."
+        },
+        {
+          "id": "mrg_43",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4556.67,
+          "produced": "User prefers trains over flights for anything under six hours.",
+          "reason": "User prefers trains over flights for anything under six hours enriches the existing preference for trains over flights."
+        },
+        {
+          "id": "mrg_44",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5447.62,
+          "produced": "User only reviews pull requests under 400 lines.",
+          "reason": "User only reviews PRs under 400 lines and User only reviews small pull requests."
+        },
+        {
+          "id": "mrg_45",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4747.22,
+          "produced": "User writes Rust, mainly async services with Tokio.",
+          "reason": "The new memory enriches the existing one by specifying that the user writes mainly async services with Tokio."
+        },
+        {
+          "id": "mrg_46",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4575.62,
+          "produced": "User has a co-founder named Ravi who handles sales and partnerships.",
+          "reason": "User has a co-founder named Ravi who handles sales and partnerships, enriching the existing memory about Ravi."
+        },
+        {
+          "id": "mrg_47",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5025.5,
+          "produced": "User does code review first thing in the morning, before standup.",
+          "reason": "User does code review in the morning, enriched with detail about timing before standup."
+        },
+        {
+          "id": "mrg_48",
+          "expected": "MERGE",
+          "actual": "NO_EXTRACTION",
+          "passed": false,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1592.84,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "mrg_49",
+          "expected": "MERGE",
+          "actual": "MERGE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4363.37,
+          "produced": "User likes jazz, particularly Coltrane and Mingus.",
+          "reason": "User likes jazz, particularly Coltrane and Mingus, which enriches the existing memory that User likes jazz."
+        },
+        {
+          "id": "mrg_50",
+          "expected": "MERGE",
+          "actual": "NO_EXTRACTION",
+          "passed": false,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1397.34,
+          "produced": null,
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "name": "supersede",
+      "total": 50,
+      "passed": 40,
+      "accuracy": 0.8,
+      "actionAccuracy": 0.82,
+      "cases": [
+        {
+          "id": "sup_01",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4924.81,
+          "produced": "User moved from Chennai to Bangalore.",
+          "reason": "User's current residence has changed from Chennai to Bangalore."
+        },
+        {
+          "id": "sup_02",
+          "expected": "SUPERSEDE",
+          "actual": "NO_EXTRACTION",
+          "passed": false,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1435.81,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "sup_03",
+          "expected": "SUPERSEDE",
+          "actual": "ADD",
+          "passed": false,
+          "failures": [
+            "expected SUPERSEDE, got ADD"
+          ],
+          "latencyMs": 2220.79,
+          "produced": "User joined Globex.",
+          "reason": "no related memory exists for this user"
+        },
+        {
+          "id": "sup_04",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5182.63,
+          "produced": "User switched their editor preference to Neovim.",
+          "reason": "User switched their editor preference to Neovim, making the previous preference for VS Code untrue."
+        },
+        {
+          "id": "sup_05",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5882.47,
+          "produced": "User was promoted to Engineering Manager.",
+          "reason": "User's job title changed from Senior Engineer to Engineering Manager."
+        },
+        {
+          "id": "sup_06",
+          "expected": "SUPERSEDE",
+          "actual": "NO_EXTRACTION",
+          "passed": false,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1727.12,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "sup_07",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4783.12,
+          "produced": "User lives in Pune.",
+          "reason": "User's residence has changed from Bangalore to Pune."
+        },
+        {
+          "id": "sup_08",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4759.96,
+          "produced": "User's favourite programming language is Rust.",
+          "reason": "User's favourite programming language is now Rust, making the previous preference for Go untrue."
+        },
+        {
+          "id": "sup_09",
+          "expected": "SUPERSEDE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SUPERSEDE, got NOOP",
+            "content 'contains:github actions' not satisfied by None"
+          ],
+          "latencyMs": 4581.6,
+          "produced": null,
+          "reason": "User replaced Jenkins with GitHub Actions for continuous integration, making the previous memory about using Jenkins untrue."
+        },
+        {
+          "id": "sup_10",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5328.39,
+          "produced": "User works fully remote.",
+          "reason": "User's work arrangement changed from working from the office five days a week to fully remote."
+        },
+        {
+          "id": "sup_11",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5560.16,
+          "produced": "User's team grew from 5 to 12 engineers.",
+          "reason": "User's team size changed from 5 engineers to 12 engineers."
+        },
+        {
+          "id": "sup_12",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4624.68,
+          "produced": "User prefers light mode for their devices.",
+          "reason": "User prefers dark mode, but the new fact states they prefer light mode."
+        },
+        {
+          "id": "sup_13",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4992.07,
+          "produced": "User upgraded their laptop to a MacBook Pro M4.",
+          "reason": "User upgraded their laptop from a MacBook Air M1 to a MacBook Pro M4."
+        },
+        {
+          "id": "sup_14",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4682.3,
+          "produced": "User changed their timezone to IST after relocating.",
+          "reason": "User's timezone changed from GMT to IST after relocating."
+        },
+        {
+          "id": "sup_15",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5151.72,
+          "produced": "User is training for a half marathon.",
+          "reason": "User is training for a full marathon is made untrue by User is training for a half marathon."
+        },
+        {
+          "id": "sup_16",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4515.08,
+          "produced": "User moved their frontend from React to Svelte.",
+          "reason": "User's frontend framework changed from React to Svelte."
+        },
+        {
+          "id": "sup_17",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4798.52,
+          "produced": "User switched from tea to coffee in the mornings.",
+          "reason": "User switched from tea to coffee in the mornings, making the previous preference for tea untrue."
+        },
+        {
+          "id": "sup_18",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 8536.72,
+          "produced": "User is studying data science.",
+          "reason": "User is studying data science, which makes the previous memory of studying mechanical engineering untrue."
+        },
+        {
+          "id": "sup_19",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4890.7,
+          "produced": "User's car is a Honda City.",
+          "reason": "User's car is now a Honda City, making the previous memory of driving a Maruti Swift untrue."
+        },
+        {
+          "id": "sup_20",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4927.26,
+          "produced": "User switched their monitoring from Datadog to Grafana.",
+          "reason": "User switched their monitoring from Datadog to Grafana, making the previous fact about using Datadog untrue."
+        },
+        {
+          "id": "sup_21",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5052.28,
+          "produced": "User works the night shift.",
+          "reason": "User's work shift has changed from day to night."
+        },
+        {
+          "id": "sup_22",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5067.64,
+          "produced": "User's default browser is Firefox.",
+          "reason": "User's default browser changed from Chrome to Firefox."
+        },
+        {
+          "id": "sup_23",
+          "expected": "SUPERSEDE",
+          "actual": "NO_EXTRACTION",
+          "passed": false,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1412.44,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "sup_24",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4948.23,
+          "produced": "User relocated to Hyderabad for a new role.",
+          "reason": "User relocated to Hyderabad for a new role, making the previous memory of living in Mumbai untrue."
+        },
+        {
+          "id": "sup_25",
+          "expected": "SUPERSEDE",
+          "actual": "NO_EXTRACTION",
+          "passed": false,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1615.9,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "sup_26",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4641.0,
+          "produced": "User prefers async standups instead of daily calls.",
+          "reason": "User prefers daily standup calls, but now prefers async standups instead of daily calls."
+        },
+        {
+          "id": "sup_27",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4870.11,
+          "produced": "User switched package managers to pnpm.",
+          "reason": "User switched package managers to pnpm, making the previous memory of using npm untrue."
+        },
+        {
+          "id": "sup_28",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4965.51,
+          "produced": "User is a contractor now, not a full-time employee.",
+          "reason": "User's employment status changed from full-time employee to contractor."
+        },
+        {
+          "id": "sup_29",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5264.83,
+          "produced": "User's savings goal is 20 lakh.",
+          "reason": "User's savings goal changed from 10 lakh to 20 lakh."
+        },
+        {
+          "id": "sup_30",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 9247.43,
+          "produced": "User moved their message queue from RabbitMQ to Kafka.",
+          "reason": "User moved their message queue from RabbitMQ to Kafka, making the previous fact about using RabbitMQ untrue."
+        },
+        {
+          "id": "sup_31",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4757.66,
+          "produced": "User prefers window seats after a long flight.",
+          "reason": "User prefers aisle seats, but now prefers window seats after a long flight."
+        },
+        {
+          "id": "sup_32",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4885.94,
+          "produced": "User moved into a three-bedroom apartment.",
+          "reason": "User moved into a three-bedroom apartment, making the previous memory of living in a studio apartment untrue."
+        },
+        {
+          "id": "sup_33",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4461.05,
+          "produced": "User's staging environment runs on Azure.",
+          "reason": "User's staging environment changed from DigitalOcean to Azure."
+        },
+        {
+          "id": "sup_34",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5208.57,
+          "produced": "User switched their default terminal to Wezterm.",
+          "reason": "User's default terminal changed from iTerm2 to Wezterm."
+        },
+        {
+          "id": "sup_35",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 6036.8,
+          "produced": "User studies at IIT Madras now.",
+          "reason": "User's current study location has changed from Anna University to IIT Madras."
+        },
+        {
+          "id": "sup_36",
+          "expected": "SUPERSEDE",
+          "actual": "NO_EXTRACTION",
+          "passed": false,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1615.52,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "sup_37",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5102.81,
+          "produced": "User goes to the gym five times a week.",
+          "reason": "The new fact about the user going to the gym five times a week makes the old fact of going three times a week untrue."
+        },
+        {
+          "id": "sup_38",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5882.47,
+          "produced": "User's primary phone is an iPhone.",
+          "reason": "User's primary phone changed from a Pixel to an iPhone."
+        },
+        {
+          "id": "sup_39",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5621.14,
+          "produced": "User leads the platform team now.",
+          "reason": "User leads the platform team now, which makes the previous fact of leading the payments team untrue."
+        },
+        {
+          "id": "sup_40",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4748.94,
+          "produced": "User prefers written documents over video.",
+          "reason": "User prefers video tutorials, but now prefers written documents over video."
+        },
+        {
+          "id": "sup_41",
+          "expected": "SUPERSEDE",
+          "actual": "NO_EXTRACTION",
+          "passed": false,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1838.96,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "sup_42",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4947.98,
+          "produced": "User moved back to Chennai from Bangalore.",
+          "reason": "User's current residence changed from Bangalore to Chennai."
+        },
+        {
+          "id": "sup_43",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5197.62,
+          "produced": "User's vector database is Qdrant.",
+          "reason": "User's vector database changed from Pinecone to Qdrant."
+        },
+        {
+          "id": "sup_44",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5698.39,
+          "produced": "User starts work at 7 AM instead of 9 AM.",
+          "reason": "User starts work at 9 AM is made untrue by the new fact that User starts work at 7 AM instead of 9 AM."
+        },
+        {
+          "id": "sup_45",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 5223.48,
+          "produced": "User's budget for the project is 5 lakh.",
+          "reason": "User's project budget changed from 8 lakh to 5 lakh."
+        },
+        {
+          "id": "sup_46",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4773.06,
+          "produced": "User is in the infrastructure team.",
+          "reason": "User's team has changed from analytics to infrastructure."
+        },
+        {
+          "id": "sup_47",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 8727.71,
+          "produced": "User uses Terraform for infrastructure management.",
+          "reason": "User uses Terraform for infrastructure management, which makes the previous fact about using CloudFormation untrue."
+        },
+        {
+          "id": "sup_48",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 4786.09,
+          "produced": "User prefers Kotlin over Java.",
+          "reason": "User's programming language preference has changed from Java to Kotlin."
+        },
+        {
+          "id": "sup_49",
+          "expected": "SUPERSEDE",
+          "actual": "SUPERSEDE",
+          "passed": false,
+          "failures": [
+            "targets: expected indices [0, 1], got 1 id(s)",
+            "content 'contains:delhi' not satisfied by 'User moved from Chennai to Bangalore.'"
+          ],
+          "latencyMs": 8386.95,
+          "produced": "User moved from Chennai to Bangalore.",
+          "reason": "User moved from Chennai to Bangalore, making the memory of living in Chennai untrue."
+        },
+        {
+          "id": "sup_50",
+          "expected": "SUPERSEDE",
+          "actual": "NO_EXTRACTION",
+          "passed": false,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1525.5,
+          "produced": null,
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "name": "noop",
+      "total": 50,
+      "passed": 49,
+      "accuracy": 0.98,
+      "actionAccuracy": 0.9,
+      "cases": [
+        {
+          "id": "nop_01",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2201.46,
+          "produced": null,
+          "reason": "exact duplicate of mem_a48d77327e0a4d7c8d7f6cb4"
+        },
+        {
+          "id": "nop_02",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2005.02,
+          "produced": null,
+          "reason": "exact duplicate of mem_d62ce14abc864b47a00f2df9"
+        },
+        {
+          "id": "nop_03",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2325.36,
+          "produced": null,
+          "reason": "exact duplicate of mem_d2761787d634428eb8b10f50"
+        },
+        {
+          "id": "nop_04",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2575.31,
+          "produced": null,
+          "reason": "exact duplicate of mem_755674cdce5241c9a436ea53"
+        },
+        {
+          "id": "nop_05",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2735.64,
+          "produced": null,
+          "reason": "exact duplicate of mem_b5a3278518244c75b850c7bd"
+        },
+        {
+          "id": "nop_06",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2202.67,
+          "produced": null,
+          "reason": "exact duplicate of mem_e62c5c9500d346ce8267216b"
+        },
+        {
+          "id": "nop_07",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2408.53,
+          "produced": null,
+          "reason": "exact duplicate of mem_0d1fc96eec404db4b3cb28fa"
+        },
+        {
+          "id": "nop_08",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2449.72,
+          "produced": null,
+          "reason": "exact duplicate of mem_b6b98aa362db4c30901f883a"
+        },
+        {
+          "id": "nop_09",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2290.11,
+          "produced": null,
+          "reason": "exact duplicate of mem_d1ae584434fe4c00b4a1eedd"
+        },
+        {
+          "id": "nop_10",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2186.07,
+          "produced": null,
+          "reason": "exact duplicate of mem_7d1f298fa2344ef580a81f0b"
+        },
+        {
+          "id": "nop_11",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2501.68,
+          "produced": null,
+          "reason": "exact duplicate of mem_2f1e97b1edc94edb8708bef3"
+        },
+        {
+          "id": "nop_12",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2510.73,
+          "produced": null,
+          "reason": "exact duplicate of mem_991f1b81164f40938ce8fd46"
+        },
+        {
+          "id": "nop_13",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2412.19,
+          "produced": null,
+          "reason": "exact duplicate of mem_cf2abf3d678b403f8c1a0401"
+        },
+        {
+          "id": "nop_14",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2216.27,
+          "produced": null,
+          "reason": "exact duplicate of mem_020ffdfd56c34a738100b435"
+        },
+        {
+          "id": "nop_15",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2373.76,
+          "produced": null,
+          "reason": "exact duplicate of mem_5a3f5f5ab9f5426bad0cdb54"
+        },
+        {
+          "id": "nop_16",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2676.73,
+          "produced": null,
+          "reason": "exact duplicate of mem_3650d9acb6934f3c861d08a7"
+        },
+        {
+          "id": "nop_17",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2154.58,
+          "produced": null,
+          "reason": "exact duplicate of mem_e36be7df49964c32a3816655"
+        },
+        {
+          "id": "nop_18",
+          "expected": "NOOP",
+          "actual": "MERGE",
+          "passed": false,
+          "failures": [
+            "expected NOOP, got MERGE"
+          ],
+          "latencyMs": 5636.37,
+          "produced": "User's car is a Honda City.",
+          "reason": "User's car is a Honda City and User drives a Honda City are duplicates that enrich each other."
+        },
+        {
+          "id": "nop_19",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2315.39,
+          "produced": null,
+          "reason": "exact duplicate of mem_e5814b60241c4beb8520c2ce"
+        },
+        {
+          "id": "nop_20",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2385.14,
+          "produced": null,
+          "reason": "exact duplicate of mem_7afa10e8cde141d29bff8893"
+        },
+        {
+          "id": "nop_21",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2281.02,
+          "produced": null,
+          "reason": "exact duplicate of mem_7b0b6ffd599744b6b64f8555"
+        },
+        {
+          "id": "nop_22",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2159.74,
+          "produced": null,
+          "reason": "exact duplicate of mem_b65f2966387b4f10ae9334ed"
+        },
+        {
+          "id": "nop_23",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2130.78,
+          "produced": null,
+          "reason": "exact duplicate of mem_0f7a002f6e4d4192a2bb433a"
+        },
+        {
+          "id": "nop_24",
+          "expected": "NOOP",
+          "actual": "NO_EXTRACTION",
+          "passed": true,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1348.23,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "nop_25",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2112.26,
+          "produced": null,
+          "reason": "exact duplicate of mem_9c997933d6774dd6bc7804d2"
+        },
+        {
+          "id": "nop_26",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2544.12,
+          "produced": null,
+          "reason": "exact duplicate of mem_1f3a8355a2924e6fa55305d9"
+        },
+        {
+          "id": "nop_27",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2725.02,
+          "produced": null,
+          "reason": "exact duplicate of mem_0edd29bd2d0047008f120dce"
+        },
+        {
+          "id": "nop_28",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2069.34,
+          "produced": null,
+          "reason": "exact duplicate of mem_5096f8a24be241998bbbaf57"
+        },
+        {
+          "id": "nop_29",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2043.63,
+          "produced": null,
+          "reason": "exact duplicate of mem_bd7369d5e5e84602b869e473"
+        },
+        {
+          "id": "nop_30",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2148.45,
+          "produced": null,
+          "reason": "exact duplicate of mem_c7f15c5f99824b1d9101caf5"
+        },
+        {
+          "id": "nop_31",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2188.49,
+          "produced": null,
+          "reason": "exact duplicate of mem_33373abfd09f490990361ba2"
+        },
+        {
+          "id": "nop_32",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2210.22,
+          "produced": null,
+          "reason": "exact duplicate of mem_5aaeb1f4437a40ff86ad3a6d"
+        },
+        {
+          "id": "nop_33",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2665.69,
+          "produced": null,
+          "reason": "exact duplicate of mem_42c0ddeef6804527809258fc"
+        },
+        {
+          "id": "nop_34",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2014.42,
+          "produced": null,
+          "reason": "exact duplicate of mem_695e287473cd4baeabfd5e4d"
+        },
+        {
+          "id": "nop_35",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2560.75,
+          "produced": null,
+          "reason": "exact duplicate of mem_5c3ab8c04a824ceaa07cf40d"
+        },
+        {
+          "id": "nop_36",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2705.13,
+          "produced": null,
+          "reason": "exact duplicate of mem_88ffa9b68c1043ff86c76a54"
+        },
+        {
+          "id": "nop_37",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2116.6,
+          "produced": null,
+          "reason": "exact duplicate of mem_c7a6f519c9c24e86aca88f96"
+        },
+        {
+          "id": "nop_38",
+          "expected": "NOOP",
+          "actual": "NO_EXTRACTION",
+          "passed": true,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1571.42,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "nop_39",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2623.7,
+          "produced": null,
+          "reason": "exact duplicate of mem_40743370cd8645fda9117b2e"
+        },
+        {
+          "id": "nop_40",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2299.15,
+          "produced": null,
+          "reason": "exact duplicate of mem_b8f7c007f19b4ccc97dbf9ef"
+        },
+        {
+          "id": "nop_41",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2057.16,
+          "produced": null,
+          "reason": "exact duplicate of mem_0df5581dd61d4e3fa7203335"
+        },
+        {
+          "id": "nop_42",
+          "expected": "NOOP",
+          "actual": "NO_EXTRACTION",
+          "passed": true,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1714.0,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "nop_43",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2245.37,
+          "produced": null,
+          "reason": "exact duplicate of mem_33109defe2f34d8e9d7aeaa8"
+        },
+        {
+          "id": "nop_44",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 1923.77,
+          "produced": null,
+          "reason": "exact duplicate of mem_da6f40bfa28d4f7690375695"
+        },
+        {
+          "id": "nop_45",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2284.21,
+          "produced": null,
+          "reason": "exact duplicate of mem_1a9dff4d5b7e47f2858534e6"
+        },
+        {
+          "id": "nop_46",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2652.22,
+          "produced": null,
+          "reason": "exact duplicate of mem_0174abce5c0b4ec2a0a149cf"
+        },
+        {
+          "id": "nop_47",
+          "expected": "NOOP",
+          "actual": "NO_EXTRACTION",
+          "passed": true,
+          "failures": [
+            "extraction produced no candidate"
+          ],
+          "latencyMs": 1615.36,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "nop_48",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2458.2,
+          "produced": null,
+          "reason": "exact duplicate of mem_8cf61201897d4b20a4662060"
+        },
+        {
+          "id": "nop_49",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2104.7,
+          "produced": null,
+          "reason": "exact duplicate of mem_e08fc30d36be461cbee261e4"
+        },
+        {
+          "id": "nop_50",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 2478.4,
+          "produced": null,
+          "reason": "exact duplicate of mem_44cccb641ec0405c965dba2b"
+        }
+      ]
+    },
+    {
+      "name": "synthesis",
+      "total": 50,
+      "passed": 20,
+      "accuracy": 0.4,
+      "actionAccuracy": 0.4,
+      "cases": [
+        {
+          "id": "syn_01",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1178.76,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_02",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1241.65,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_03",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1198.72,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_04",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1255.99,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_05",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1308.08,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_06",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1181.27,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_07",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1237.64,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_08",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1191.33,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_09",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1248.29,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_10",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1259.51,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_11",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1191.05,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_12",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1203.61,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_13",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1203.49,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_14",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1688.42,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_15",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1213.67,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_16",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1282.78,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_17",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1238.47,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_18",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1176.35,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_19",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1246.37,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_20",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1263.06,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_21",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1239.73,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_22",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1189.92,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_23",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1265.29,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_24",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1238.6,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_25",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1223.98,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_26",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1244.04,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_27",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1249.06,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_28",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1370.72,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_29",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1213.52,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_30",
+          "expected": "SYNTHESIZE",
+          "actual": "NOOP",
+          "passed": false,
+          "failures": [
+            "expected SYNTHESIZE, got NOOP (job: user has 5 active memories; 20 required)"
+          ],
+          "latencyMs": 1178.73,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_31",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 829.38,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_32",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 754.1,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_33",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 756.79,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_34",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 781.72,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_35",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 815.68,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_36",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 741.43,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_37",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 717.76,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_38",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 787.23,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_39",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 906.49,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_40",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 781.43,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_41",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 1292.17,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_42",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 1179.96,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_43",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 1289.39,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_44",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 1229.68,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_45",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 1245.47,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_46",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 969.16,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_47",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 995.13,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_48",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 955.02,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_49",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 258.71,
+          "produced": null,
+          "reason": ""
+        },
+        {
+          "id": "syn_50",
+          "expected": "NOOP",
+          "actual": "NOOP",
+          "passed": true,
+          "failures": [],
+          "latencyMs": 577.65,
+          "produced": null,
+          "reason": ""
+        }
+      ]
+    }
+  ]
+}

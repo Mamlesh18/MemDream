@@ -1,0 +1,80 @@
+
+====================================================================
+DREAM MEMORY — EVALUATION REPORT
+====================================================================
+suite           cases  passed   overall    action
+--------------------------------------------------------------------
+add                50      42    84.0%     84.0%
+merge              50      43    86.0%     86.0%
+supersede          50      40    80.0%     82.0%
+noop               50      49    98.0%     90.0%
+synthesis          50      20    40.0%     40.0%
+--------------------------------------------------------------------
+TOTAL             250     194    77.6%
+
+Completed in 1215.2s
+
+Confusion (expected -> actual):
+  ADD          ADD=42, NO_EXTRACTION=7, MERGE=1
+  MERGE        MERGE=43, SUPERSEDE=3, NO_EXTRACTION=3, ADD=1
+  NOOP         NOOP=65, NO_EXTRACTION=4, MERGE=1
+  SUPERSEDE    SUPERSEDE=41, NO_EXTRACTION=7, ADD=1, NOOP=1
+  SYNTHESIZE   NOOP=30
+
+56 failing case(s):
+  add_07           ADD -> NO_EXTRACTION
+    extraction produced no candidate
+  add_25           ADD -> NO_EXTRACTION
+    extraction produced no candidate
+  add_30           ADD -> NO_EXTRACTION
+    extraction produced no candidate
+  add_31           ADD -> MERGE
+    expected ADD, got MERGE
+  add_34           ADD -> NO_EXTRACTION
+    extraction produced no candidate
+  add_37           ADD -> NO_EXTRACTION
+    extraction produced no candidate
+  add_42           ADD -> NO_EXTRACTION
+    extraction produced no candidate
+  add_46           ADD -> NO_EXTRACTION
+    extraction produced no candidate
+  mrg_09           MERGE -> SUPERSEDE
+    expected MERGE, got SUPERSEDE
+  mrg_24           MERGE -> ADD
+    expected MERGE, got ADD
+    content 'contains:iit madras' not satisfied by 'User graduated in 2018.'
+  mrg_26           MERGE -> SUPERSEDE
+    expected MERGE, got SUPERSEDE
+  mrg_31           MERGE -> NO_EXTRACTION
+    extraction produced no candidate
+  mrg_32           MERGE -> SUPERSEDE
+    expected MERGE, got SUPERSEDE
+  mrg_48           MERGE -> NO_EXTRACTION
+    extraction produced no candidate
+  mrg_50           MERGE -> NO_EXTRACTION
+    extraction produced no candidate
+  sup_02           SUPERSEDE -> NO_EXTRACTION
+    extraction produced no candidate
+  sup_03           SUPERSEDE -> ADD
+    expected SUPERSEDE, got ADD
+  sup_06           SUPERSEDE -> NO_EXTRACTION
+    extraction produced no candidate
+  sup_09           SUPERSEDE -> NOOP
+    expected SUPERSEDE, got NOOP
+    content 'contains:github actions' not satisfied by None
+  sup_23           SUPERSEDE -> NO_EXTRACTION
+    extraction produced no candidate
+  sup_25           SUPERSEDE -> NO_EXTRACTION
+    extraction produced no candidate
+  sup_36           SUPERSEDE -> NO_EXTRACTION
+    extraction produced no candidate
+  sup_41           SUPERSEDE -> NO_EXTRACTION
+    extraction produced no candidate
+  sup_49           SUPERSEDE -> SUPERSEDE
+    targets: expected indices [0, 1], got 1 id(s)
+    content 'contains:delhi' not satisfied by 'User moved from Chennai to Bangalore.'
+  sup_50           SUPERSEDE -> NO_EXTRACTION
+    extraction produced no candidate
+  ... and 31 more
+
+Report written to eval\results\pipeline-gpt-4o-mini.json

@@ -152,13 +152,35 @@ class Harness:
     def _build_settings(self):
         from memdream.engine.core.config import Settings
 
-        overrides: dict[str, Any] = {
+        infrastructure: dict[str, Any] = {
             "env": "eval",
             "identity_salt": "eval-salt",
             "vector_provider": "memory",
             "queue_provider": "inline",
             "mongodb_database": "memdream_eval",
             "log_level": "ERROR",
+            "prompts_dir": str(Path(__file__).resolve().parents[1] / "prompts"),
+        }
+
+        if self.provider == "openai":
+            # A real embedder: measure the thresholds MemDream actually ships
+            # with. The overrides below are tuned for the fake embedder and
+            # would make the numbers describe a configuration nobody runs.
+            # One exception: synthesis waits for 20 memories before it looks
+            # for patterns, and a case holds 3-6. Lowering only that gate
+            # measures pattern quality; clustering keeps its shipped threshold.
+            settings = Settings(
+                llm_provider="openai",
+                embedding_provider="openai",
+                dream={"synthesis": {"min_memories": 3}},
+                **infrastructure,
+            )
+            if not settings.openai_api_key:
+                raise SystemExit("OPENAI_API_KEY is not set (environment or .env).")
+            return settings
+
+        overrides: dict[str, Any] = {
+            **infrastructure,
             "retrieval": {"similarity_threshold": 0.15},
             "memory": {"min_confidence": 0.4, "min_importance": 0.05},
             "dream": {
@@ -518,9 +540,12 @@ def main() -> int:
     parser.add_argument("--suite", nargs="+", choices=SUITES, default=list(SUITES))
     parser.add_argument(
         "--provider",
-        choices=("fake", "azure"),
+        choices=("fake", "openai", "azure"),
         default="fake",
-        help="fake runs offline and free; azure uses your configured deployment",
+        help=(
+            "fake runs offline and free; openai uses OPENAI_API_KEY "
+            "(gpt-4o-mini + text-embedding-3-small); azure uses your deployment"
+        ),
     )
     parser.add_argument(
         "--mode",

@@ -1,0 +1,78 @@
+{
+  "benchmark": "LoCoMo",
+  "system": "memdream",
+  "tag": "pilot-memdream",
+  "date": "2026-12-01",
+  "conversations": [
+    "conv-26"
+  ],
+  "memoryModel": "gpt-4o-mini",
+  "answerModel": "gpt-4o-mini",
+  "judgeModel": "gpt-4o-mini",
+  "k": 10,
+  "autoDream": true,
+  "overall": {
+    "n": 40,
+    "j": 40.0,
+    "f1": 27.5
+  },
+  "byCategory": {
+    "multi-hop": {
+      "n": 15,
+      "j": 13.3,
+      "f1": 14.3
+    },
+    "temporal": {
+      "n": 20,
+      "j": 60.0,
+      "f1": 37.7
+    },
+    "open-domain": {
+      "n": 5,
+      "j": 40.0,
+      "f1": 26.1
+    }
+  },
+  "meanContextChars": 3839,
+  "ingestSeconds": 1889,
+  "totalSeconds": 1904,
+  "answerAndJudgeUsage": {
+    "tokens": {
+      "gpt-4o-mini": {
+        "prompt": 44621,
+        "completion": 689
+      }
+    },
+    "estimatedCostUsd": 0.0071
+  },
+  "system_details": {
+    "decisions": {
+      "NOTHING_EXTRACTED": 15,
+      "ADD": 361,
+      "MERGE": 329,
+      "NOOP": 21,
+      "SUPERSEDE": 15
+    },
+    "memoryCounts": {
+      "active": 308,
+      "superseded": 15,
+      "merged": 385,
+      "expired": 2
+    },
+    "addErrors": 0,
+    "memoryTokens": {
+      "inputTokens": 913464,
+      "outputTokens": 103451,
+      "estimatedCost": 0.19909
+    },
+    "addLatencyMs": {
+      "p50": 8543,
+      "p95": 15720
+    },
+    "searchLatencyMs": {
+      "p50": 3878,
+      "p95": 7129
+    },
+    "domainSentence": "The user is chatting with a close friend about their life. Also remember events and experiences with their date (what happened, when, with whom), and what the user says about family, friends, work, hobbies, pets and plans."
+  }
+}
