@@ -35,6 +35,11 @@ def build_llm_provider(settings: Settings | None = None) -> LLMProvider:
 
         return from_settings(settings)
 
+    if adapter == "litellm":
+        from memdream.engine.providers.llm.litellm_adapter import from_settings
+
+        return from_settings(settings)
+
     if adapter == "fake":
         from memdream.engine.providers.llm.fake import FakeLLMProvider
 

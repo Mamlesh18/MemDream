@@ -32,7 +32,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-Adapter = Literal["openai", "azure_openai", "gemini", "anthropic", "fake"]
+Adapter = Literal["openai", "azure_openai", "gemini", "anthropic", "litellm", "fake"]
 
 
 @dataclass(frozen=True)
@@ -262,6 +262,20 @@ PROVIDERS: tuple[Provider, ...] = (
         "VLLM_API_KEY is sent if the server was started with --api-key.",
     ),
     Provider(
+        name="litellm",
+        label="LiteLLM (Bedrock, Vertex AI, Cohere, Voyage, 100+ more)",
+        adapter="litellm",
+        requires_key=False,
+        extra="litellm",
+        chat=Chat(""),
+        embeddings=Embeddings("", 0),
+        website="https://docs.litellm.ai/docs/providers",
+        note="Name the model as LiteLLM does: `litellm:bedrock/<model-id>`, "
+        "`litellm:vertex_ai/gemini-2.5-flash`, `litellm:cohere/<model>`. Credentials are "
+        "read by LiteLLM from each service's usual variables (AWS_*, COHERE_API_KEY, ...). "
+        "Embeddings also need their width: `litellm:<model>:<dimensions>`.",
+    ),
+    Provider(
         name="openai_compatible",
         label="Any OpenAI-compatible endpoint",
         adapter="openai",
@@ -295,18 +309,21 @@ CHAT_MODEL_FIELD: dict[str, str] = {
     "azure_openai": "azure_openai_chat_deployment",
     "gemini": "gemini_chat_model",
     "anthropic": "anthropic_model",
+    "litellm": "litellm_chat_model",
     "fake": "",
 }
 EMBEDDING_MODEL_FIELD: dict[str, str] = {
     "openai": "openai_embedding_model",
     "azure_openai": "azure_openai_embedding_deployment",
     "gemini": "gemini_embedding_model",
+    "litellm": "litellm_embedding_model",
     "fake": "",
 }
 EMBEDDING_DIMENSION_FIELD: dict[str, str] = {
     "openai": "openai_embedding_dimensions",
     "azure_openai": "azure_openai_embedding_dimensions",
     "gemini": "gemini_embedding_dimensions",
+    "litellm": "litellm_embedding_dimensions",
     "fake": "",
 }
 
