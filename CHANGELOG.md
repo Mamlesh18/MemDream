@@ -13,6 +13,23 @@ pip install memdream==0.2.0
 
 ## [Unreleased]
 
+### Added
+
+- `pip install "memdream[litellm]"`: one optional adapter for 100+ services,
+  including AWS Bedrock, Google Vertex AI, Cohere and Voyage, for chat and
+  embeddings. Name the model as LiteLLM does:
+  `llm="litellm:bedrock/<model-id>"`,
+  `embeddings="litellm:cohere/embed-english-v3.0:1024"`. LiteLLM reads each
+  service's own credentials; MemDream passes none unless you set
+  `DREAM_LLM_API_KEY` / `DREAM_EMBEDDING_API_KEY`.
+
+### Changed
+
+- `llm="litellm"` used to be an alias for `openai_compatible`; it is now the
+  LiteLLM adapter.
+- In `embeddings="provider:model:dimensions"` the width is read from the last
+  colon, so model ids containing colons (Bedrock's `...-v2:0`) work.
+
 ## [0.2.0] - 2026-12-07
 
 18 chat and 9 embedding providers (plus any OpenAI-compatible endpoint), defined

@@ -24,6 +24,14 @@ def _install(extra: str | None) -> str:
     return f'`pip install "memdream[{extra}]"`' if extra else "included"
 
 
+def _key(p) -> str:
+    if p.key_env:
+        return f"`{p.key_env}`"
+    if p.adapter == "litellm":
+        return "each service's own"
+    return "none" if not p.requires_key else "—"
+
+
 def render() -> str:
     lines = [
         "# Providers",
@@ -63,7 +71,7 @@ def render() -> str:
     for p in PROVIDERS:
         if p.chat is None:
             continue
-        key = f"`{p.key_env}`" if p.key_env else ("none" if not p.requires_key else "—")
+        key = _key(p)
         lines.append(
             f"| {p.label} | `{p.name}` | {_cell(f'`{p.chat.model}`' if p.chat.model else '')} "
             f"| {key} | {_install(p.extra)} | {'yes' if p.verified else 'offline'} "
@@ -80,10 +88,10 @@ def render() -> str:
     for p in PROVIDERS:
         if p.embeddings is None:
             continue
-        key = f"`{p.key_env}`" if p.key_env else ("none" if not p.requires_key else "—")
+        key = _key(p)
         model = f"`{p.embeddings.model}`" if p.embeddings.model else ""
         lines.append(
-            f"| {p.label} | `{p.name}` | {_cell(model)} | {p.embeddings.dimensions} "
+            f"| {p.label} | `{p.name}` | {_cell(model)} | {p.embeddings.dimensions or 'you set it'} "
             f"| {key} | {'yes' if p.verified else 'offline'} |"
         )
     chat_only = [p.label for p in PROVIDERS if p.chat and p.embeddings is None]

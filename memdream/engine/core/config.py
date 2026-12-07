@@ -678,6 +678,15 @@ class Settings(BaseSettings):
     #: this text length is small.
     gemini_embedding_dimensions: int = 768
 
+    # --- LiteLLM ------------------------------------------------------------ #
+    #
+    # One adapter, 100+ services (Bedrock, Vertex AI, Cohere, Voyage, ...).
+    # Models are named in LiteLLM's "<provider>/<model>" form; credentials
+    # are read by LiteLLM itself from each service's usual variables.
+    litellm_chat_model: str = ""
+    litellm_embedding_model: str = ""
+    litellm_embedding_dimensions: int = 0
+
     # --- Anthropic --------------------------------------------------------- #
     #
     # Chat only: Anthropic has no embeddings API, so pair this with OpenAI,

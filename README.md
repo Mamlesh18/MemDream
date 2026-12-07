@@ -55,6 +55,7 @@ Add extras for the providers you use:
 
 ```bash
 pip install "memdream[anthropic]"          # Claude
+pip install "memdream[litellm]"           # Bedrock, Vertex AI, Cohere, Voyage, 100+ more
 pip install "memdream[gemini,postgres]"    # several at once
 ```
 
@@ -286,8 +287,8 @@ MemDream(
 
 | Piece | Options | Key from |
 |---|---|---|
-| LLM (18) | OpenAI · Azure OpenAI · Anthropic · Gemini · Ollama · Groq · DeepSeek · Mistral · xAI · Together · Fireworks · Cerebras · DeepInfra · SambaNova · OpenRouter · Hugging Face · LM Studio · vLLM · any OpenAI-compatible endpoint | each provider's own variable: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, … |
-| Embeddings (9) | OpenAI · Azure OpenAI · Gemini · Ollama · Mistral · Together · DeepInfra · LM Studio · vLLM · any OpenAI-compatible endpoint | same |
+| LLM (18 + LiteLLM) | OpenAI · Azure OpenAI · Anthropic · Gemini · Ollama · Groq · DeepSeek · Mistral · xAI · Together · Fireworks · Cerebras · DeepInfra · SambaNova · OpenRouter · Hugging Face · LM Studio · vLLM · any OpenAI-compatible endpoint · **Bedrock, Vertex AI, Cohere and 100+ more via LiteLLM** | each provider's own variable: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, … |
+| Embeddings (9 + LiteLLM) | OpenAI · Azure OpenAI · Gemini · Ollama · Mistral · Together · DeepInfra · LM Studio · vLLM · any OpenAI-compatible endpoint · Bedrock, Vertex AI, Cohere, Voyage via LiteLLM | same |
 | Database | `memory` (no server, for trying it) · MongoDB · PostgreSQL | — |
 | Vector index | FAISS (default, local files) · in-memory · Qdrant · pgvector · Chroma · Pinecone · Milvus · Azure AI Search | — |
 

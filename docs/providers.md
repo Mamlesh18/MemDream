@@ -49,6 +49,7 @@ a PR that flips `verified=True` in the registry is very welcome.
 | Hugging Face Inference Providers | `huggingface` | — | `HF_TOKEN` | included | offline | Name a model, optionally pinned to a provider: `huggingface:<org>/<model>[:<provider>]`. |
 | LM Studio | `lmstudio` | — | none | included | offline | Runs locally. Name the loaded model; for embeddings give its width: `lmstudio:<model>:<dimensions>`. |
 | vLLM | `vllm` | — | `VLLM_API_KEY` | included | offline | Self-hosted. Name the served model; for embeddings give its width. VLLM_API_KEY is sent if the server was started with --api-key. |
+| LiteLLM (Bedrock, Vertex AI, Cohere, Voyage, 100+ more) | `litellm` | — | each service's own | `pip install "memdream[litellm]"` | offline | Name the model as LiteLLM does: `litellm:bedrock/<model-id>`, `litellm:vertex_ai/gemini-2.5-flash`, `litellm:cohere/<model>`. Credentials are read by LiteLLM from each service's usual variables (AWS_*, COHERE_API_KEY, ...). Embeddings also need their width: `litellm:<model>:<dimensions>`. |
 | Any OpenAI-compatible endpoint | `openai_compatible` | — | none | included | offline | Bring your own: set DREAM_OPENAI_BASE_URL and a model. OPENAI_API_KEY or DREAM_LLM_API_KEY is sent if set. |
 | Offline fake | `fake` | `fake` | none | included | offline | Deterministic heuristics for tests and demos. No network. |
 
@@ -63,8 +64,9 @@ a PR that flips `verified=True` in the registry is very welcome.
 | Together AI | `together` | `BAAI/bge-base-en-v1.5` | 768 | `TOGETHER_API_KEY` | offline |
 | Mistral AI | `mistral` | `mistral-embed` | 1024 | `MISTRAL_API_KEY` | offline |
 | DeepInfra | `deepinfra` | `BAAI/bge-large-en-v1.5` | 1024 | `DEEPINFRA_API_KEY` | offline |
-| LM Studio | `lmstudio` | — | 0 | none | offline |
-| vLLM | `vllm` | — | 0 | `VLLM_API_KEY` | offline |
+| LM Studio | `lmstudio` | — | you set it | none | offline |
+| vLLM | `vllm` | — | you set it | `VLLM_API_KEY` | offline |
+| LiteLLM (Bedrock, Vertex AI, Cohere, Voyage, 100+ more) | `litellm` | — | you set it | each service's own | offline |
 | Any OpenAI-compatible endpoint | `openai_compatible` | — | 1536 | none | offline |
 | Offline fake | `fake` | `fake` | 256 | none | offline |
 

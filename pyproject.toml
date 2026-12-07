@@ -61,6 +61,8 @@ azure-search = ["azure-search-documents>=11.5", "azure-core>=1.30"]
 # need their own SDK.
 gemini = ["google-genai>=1.0"]
 anthropic = ["anthropic>=0.40"]
+# One adapter for 100+ services: Bedrock, Vertex AI, Cohere, Voyage, ...
+litellm = ["litellm>=1.50"]
 
 otel = [
     "opentelemetry-api>=1.25",

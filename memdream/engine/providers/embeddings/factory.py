@@ -29,6 +29,11 @@ def build_embedding_provider(settings: Settings | None = None) -> EmbeddingProvi
 
         return from_settings(settings)
 
+    if adapter == "litellm":
+        from memdream.engine.providers.embeddings.litellm_adapter import from_settings
+
+        return from_settings(settings)
+
     if adapter == "fake":
         from memdream.engine.providers.embeddings.fake import FakeEmbeddingProvider
 

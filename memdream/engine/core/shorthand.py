@@ -44,7 +44,6 @@ ALIASES: dict[str, str] = {
     "togetherai": "together",
     "mistralai": "mistral",
     "lm_studio": "lmstudio",
-    "litellm": "openai_compatible",
     "compatible": "openai_compatible",
     "custom": "openai_compatible",
 }
@@ -114,7 +113,9 @@ def expand(overrides: dict[str, Any]) -> dict[str, Any]:
             raise ConfigurationError(chat_only, details={"provider": provider})
         _known(provider, EMBEDDING_MODEL_FIELD, "embedding")
         resolved["embedding_provider"] = provider
-        model, _, dimensions = rest.partition(":")
+        # The width is always the last part, so a model id that itself contains
+        # colons (Bedrock's "amazon.titan-embed-text-v2:0") survives.
+        model, _, dimensions = rest.rpartition(":") if ":" in rest else (rest, "", "")
         field = EMBEDDING_MODEL_FIELD[provider]
         if model and field:
             resolved[field] = model
