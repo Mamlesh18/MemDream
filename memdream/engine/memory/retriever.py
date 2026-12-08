@@ -2,7 +2,8 @@
 
 Order of operations is the whole point of this module:
 
-    metadata filter (Mongo)  ->  vector similarity (FAISS)  ->  hybrid rank
+    metadata filter (Mongo)  ->  vector similarity (FAISS)
+        ->  rerank (optional)  ->  hybrid rank
 
 The filter runs *first*. Mongo decides which memories are eligible — right
 tenant, right status, inside the validity window — and only that id set is
@@ -13,16 +14,27 @@ vectors live in a different partition.
 
 from __future__ import annotations
 
+import asyncio
 from datetime import datetime
 
 from memdream.engine.core.config import RetrievalSettings, Settings, get_settings
+from memdream.engine.core.exceptions import ProviderError
 from memdream.engine.core.logging import get_logger
-from memdream.engine.core.metrics import OP_SEARCH, RETRIEVAL_LATENCY, metrics, operation
+from memdream.engine.core.metrics import (
+    OP_SEARCH,
+    RERANK_CALLS,
+    RERANK_ERRORS,
+    RERANK_LATENCY,
+    RETRIEVAL_LATENCY,
+    metrics,
+    operation,
+)
 from memdream.engine.memory.ranker import HybridRanker
 from memdream.engine.models.enums import DEFAULT_SEARCH_STATUSES, MemoryStatus, MemoryType
 from memdream.engine.models.memory import Memory, ScoredMemory, utcnow
 from memdream.engine.models.scope import MemoryScope
 from memdream.engine.providers.embeddings.base import EmbeddingProvider
+from memdream.engine.providers.rerank.base import Reranker
 from memdream.engine.providers.vector_store.base import VectorRecord, VectorStore
 from memdream.engine.repositories.base import MemoryRepository
 
@@ -38,6 +50,7 @@ class MemoryRetriever:
         *,
         settings: Settings | None = None,
         ranker: HybridRanker | None = None,
+        reranker: Reranker | None = None,
     ) -> None:
         self._repository = repository
         self._vectors = vector_store
@@ -45,10 +58,15 @@ class MemoryRetriever:
         self._settings = settings or get_settings()
         self._retrieval: RetrievalSettings = self._settings.retrieval
         self._ranker = ranker or HybridRanker(self._retrieval)
+        self._reranker = reranker
 
     @property
     def ranker(self) -> HybridRanker:
         return self._ranker
+
+    @property
+    def reranker(self) -> Reranker | None:
+        return self._reranker
 
     # --- indexing ------------------------------------------------------------ #
 
@@ -131,9 +149,16 @@ class MemoryRetriever:
         memory_types: list[str] | None = None,
         as_of: datetime | None = None,
         min_score: float | None = None,
+        rerank: bool | None = None,
     ) -> list[ScoredMemory]:
-        """Semantic search within one scope, hybrid-ranked."""
+        """Semantic search within one scope, hybrid-ranked.
+
+        `rerank=False` skips a configured reranker for this call (a latency-
+        sensitive path); None or True uses it when one is configured.
+        """
         limit = limit or self._retrieval.top_k
+        reranker = self._reranker if rerank is not False else None
+        candidates = self._settings.reranker_candidates
 
         with metrics.timer(RETRIEVAL_LATENCY):
             statuses = self._statuses_for(
@@ -157,7 +182,11 @@ class MemoryRetriever:
             hits = await self._vectors.search(
                 scope,
                 query_vector,
-                top_k=max(limit * self._retrieval.candidate_multiplier, limit),
+                top_k=max(
+                    limit * self._retrieval.candidate_multiplier,
+                    limit,
+                    candidates if reranker else 0,
+                ),
                 allowed_ids=allowed,
             )
             hits = [hit for hit in hits if hit.score >= self._retrieval.similarity_threshold]
@@ -170,7 +199,20 @@ class MemoryRetriever:
             pairs = [
                 (by_id[hit.memory_id], hit.score) for hit in hits if hit.memory_id in by_id
             ]
-            results = self._ranker.rank(pairs, limit=limit, min_score=min_score)
+
+            # 4. Rerank the best candidates against the query, if configured.
+            rerank_scores: dict[str, float] | None = None
+            if reranker and pairs:
+                reranked = await self._rerank(reranker, query, pairs[:candidates])
+                if reranked is not None:
+                    # Candidates past the cut are dropped rather than mixed in:
+                    # their cosine scores are not on the reranker's scale.
+                    pairs = pairs[:candidates]
+                    rerank_scores = reranked
+
+            results = self._ranker.rank(
+                pairs, limit=limit, min_score=min_score, rerank_scores=rerank_scores
+            )
 
         await self._record_recall(scope, [item.memory.memory_id for item in results])
 
@@ -178,9 +220,44 @@ class MemoryRetriever:
             "memory_search",
             eligible=len(allowed),
             vector_hits=len(hits),
+            reranked=bool(reranker),
             returned=len(results),
         )
         return results
+
+    async def _rerank(
+        self, reranker: Reranker, query: str, pairs: list[tuple[Memory, float]]
+    ) -> dict[str, float] | None:
+        """Relevance by memory id, or None when the reranker failed and the
+        search should fall back to the hybrid ranking alone.
+
+        Failing open is the default because a search that returns slightly
+        worse results beats one that returns an error; an operator who would
+        rather know sets `reranker_fail_open=False`.
+        """
+        labels = {"provider": reranker.name}
+        metrics.increment(RERANK_CALLS, labels=labels)
+        try:
+            with metrics.timer(RERANK_LATENCY, labels):
+                scores = await asyncio.wait_for(
+                    reranker.rerank(query, [memory.content for memory, _ in pairs]),
+                    timeout=self._settings.reranker_timeout_seconds,
+                )
+            if len(scores) != len(pairs):
+                raise ProviderError(
+                    f"Reranker returned {len(scores)} scores for {len(pairs)} documents."
+                )
+        except Exception as exc:  # noqa: BLE001
+            metrics.increment(RERANK_ERRORS, labels=labels)
+            reason = "timeout" if isinstance(exc, asyncio.TimeoutError) else str(exc)[:200]
+            if not self._settings.reranker_fail_open:
+                if isinstance(exc, ProviderError):
+                    raise
+                raise ProviderError(f"Reranking failed: {reason}") from exc
+            logger.warning("rerank_failed_using_hybrid_ranking",
+                           provider=reranker.name, error=reason)
+            return None
+        return {memory.memory_id: score for (memory, _), score in zip(pairs, scores, strict=True)}
 
     async def _record_recall(self, scope: MemoryScope, memory_ids: list[str]) -> None:
         """Note which memories this search actually returned.

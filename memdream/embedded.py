@@ -633,6 +633,7 @@ class AsyncMemDream:
         memory_types: list[str] | None = None,
         min_score: float | None = None,
         as_of: datetime | None = None,
+        rerank: bool | None = None,
         **scope_kwargs: Any,
     ) -> SearchResult:
         """Hybrid-ranked semantic search: meaning, importance, confidence,
@@ -641,6 +642,9 @@ class AsyncMemDream:
         `as_of` makes it a point-in-time query — "what was true on 1 March?" —
         which is the payoff for keeping superseded memories instead of deleting
         them.
+
+        With a reranker configured (`rerank="cohere"` on the constructor),
+        `rerank=False` skips it for this call.
         """
         from memdream.engine.models.requests import SearchMemoryRequest
 
@@ -660,6 +664,7 @@ class AsyncMemDream:
                 memory_types=memory_types or [],
                 min_score=min_score,
                 as_of=as_of,
+                rerank=rerank,
             ),
         )
         return SearchResult.from_dict(

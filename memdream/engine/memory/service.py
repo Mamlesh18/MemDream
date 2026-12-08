@@ -433,6 +433,7 @@ class MemoryService:
             memory_types=request.memory_types or None,
             as_of=request.as_of,
             min_score=request.min_score,
+            rerank=request.rerank,
         )
 
     async def list_memories(

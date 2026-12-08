@@ -31,6 +31,8 @@ EMBEDDING_CALLS = "embedding_calls"
 EXTRACTION_SKIPPED = "extraction_skipped"
 EMBEDDING_ERRORS = "embedding_errors"
 VECTOR_SEARCHES = "vector_searches"
+RERANK_CALLS = "rerank_calls"
+RERANK_ERRORS = "rerank_errors"
 SYNTHESIS_RUNS = "synthesis_runs"
 
 # --- tokens ---------------------------------------------------------------- #
@@ -49,6 +51,7 @@ LLM_LATENCY = "llm_latency_ms"
 EMBEDDING_LATENCY = "embedding_latency_ms"
 VECTOR_SEARCH_LATENCY = "vector_search_latency_ms"
 RETRIEVAL_LATENCY = "retrieval_latency_ms"
+RERANK_LATENCY = "rerank_latency_ms"
 DREAM_LATENCY = "dream_latency_ms"
 SYNTHESIS_DURATION = "synthesis_duration_ms"
 

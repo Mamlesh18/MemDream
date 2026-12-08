@@ -37,6 +37,7 @@ from memdream.engine.providers.llm.base import LLMProvider
 from memdream.engine.providers.llm.factory import build_llm_provider
 from memdream.engine.providers.queue.base import JobQueue
 from memdream.engine.providers.queue.factory import build_job_queue
+from memdream.engine.providers.rerank.factory import build_reranker
 from memdream.engine.providers.vector_store.base import VectorStore
 from memdream.engine.providers.vector_store.factory import build_vector_store
 from memdream.engine.repositories.base import (
@@ -144,8 +145,10 @@ class DreamContainer:
         queue = queue or build_job_queue(settings, jobs=jobs)
 
         ranker = HybridRanker(settings.retrieval)
+        reranker = build_reranker(settings)
         retriever = MemoryRetriever(
-            memories, vectors, embeddings, settings=settings, ranker=ranker
+            memories, vectors, embeddings, settings=settings, ranker=ranker,
+            reranker=reranker,
         )
         lifecycle = MemoryLifecycle(memories, retriever)
         policy = MemoryPolicy(settings.memory)
@@ -243,6 +246,7 @@ class DreamContainer:
             llm_provider=settings.llm_provider,
             embedding_provider=settings.embedding_provider,
             vector_provider=vectors.name,
+            reranker=settings.reranker_provider,
             queue_provider=queue.name,
             embedding_dimensions=embeddings.dimensions,
             decision_mode=settings.dream.decision_mode,
@@ -288,11 +292,20 @@ class DreamContainer:
             "model": self.embeddings.model_name,
             "dimensions": self.embeddings.dimensions,
         }
+        reranker = self.retriever.reranker
+        checks["reranker"] = (
+            {"provider": reranker.name, "model": reranker.model_name}
+            if reranker else {"provider": "none"}
+        )
         checks["llm"] = {
             "provider": self.settings.llm_provider,
             "model": self.llm.model_name,
         }
         return checks
+
+    async def _close_reranker(self) -> None:
+        if self.retriever.reranker is not None:
+            await self.retriever.reranker.close()
 
     async def close(self) -> None:
         """Release every held resource, continuing past individual failures.
@@ -309,6 +322,7 @@ class DreamContainer:
             ("vectors", self.vectors.close),
             ("llm", self.llm.close),
             ("embeddings", self.embeddings.close),
+            ("reranker", self._close_reranker),
             ("database", self.database.close),
         ):
             if name in self.borrowed:

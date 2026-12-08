@@ -8,6 +8,11 @@ stale and superseded.
     final = w_sem·similarity + w_imp·importance + w_conf·confidence
           + w_rec·recency    + w_status·status_score
 
+With a reranker configured, `similarity` is the reranker's relevance score
+instead of embedding cosine: it is the better measure of "does this answer
+the query", and importance, recency and status still apply on top, so a
+superseded memory stays demoted however well it matches.
+
 All five weights are configuration (`retrieval.weights`), and every component is
 returned alongside the total so a ranking can be explained rather than guessed at.
 """
@@ -70,7 +75,12 @@ class HybridRanker:
         return self._settings.status_multipliers.get(self._status_key(memory), 1.0)
 
     def score(
-        self, memory: Memory, similarity: float, now: datetime | None = None
+        self,
+        memory: Memory,
+        similarity: float,
+        now: datetime | None = None,
+        *,
+        rerank_score: float | None = None,
     ) -> ScoredMemory:
         now = now or utcnow()
         weights = self._settings.weights
@@ -78,11 +88,12 @@ class HybridRanker:
         # Cosine can be negative; a negative similarity should not be able to
         # pull the total below zero via the weighted sum.
         semantic = max(0.0, min(1.0, similarity))
+        relevance = semantic if rerank_score is None else max(0.0, min(1.0, rerank_score))
         recency = self.recency_score(memory, now)
         status = self.status_score(memory)
 
         total = (
-            weights.semantic * semantic
+            weights.semantic * relevance
             + weights.importance * memory.importance
             + weights.confidence * memory.confidence
             + weights.recency * recency
@@ -97,6 +108,7 @@ class HybridRanker:
             memory=memory,
             score=total,
             semantic_similarity=semantic,
+            rerank_score=rerank_score,
             importance_score=memory.importance,
             confidence_score=memory.confidence,
             recency_score=recency,
@@ -110,9 +122,17 @@ class HybridRanker:
         limit: int | None = None,
         min_score: float | None = None,
         now: datetime | None = None,
+        rerank_scores: dict[str, float] | None = None,
     ) -> list[ScoredMemory]:
+        """`rerank_scores`, by memory id, replace similarity as the relevance
+        component for the memories they cover."""
         now = now or utcnow()
-        results = [self.score(memory, similarity, now) for memory, similarity in scored_inputs]
+        rerank_scores = rerank_scores or {}
+        results = [
+            self.score(memory, similarity, now,
+                       rerank_score=rerank_scores.get(memory.memory_id))
+            for memory, similarity in scored_inputs
+        ]
 
         if min_score is not None:
             results = [result for result in results if result.score >= min_score]

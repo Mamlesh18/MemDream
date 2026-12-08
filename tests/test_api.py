@@ -334,3 +334,17 @@ async def test_a_minimum_below_two_is_refused(client):
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "validation_error"
+
+
+async def test_search_reranks_and_can_skip_it_per_request(client, container):
+    from memdream.engine.providers.rerank.fake import FakeReranker
+
+    container.retriever._reranker = FakeReranker()
+    await client.post("/v1/memories", json={"prompt": "I live in Bangalore.", **scope_params()})
+    query = {"query": "Where does the user live?", **scope_params()}
+
+    reranked = (await client.post("/v1/memories/search", json=query)).json()
+    plain = (await client.post("/v1/memories/search", json={**query, "rerank": False})).json()
+
+    assert "rerank" in reranked["memories"][0]["scoreBreakdown"]
+    assert "rerank" not in plain["memories"][0]["scoreBreakdown"]
