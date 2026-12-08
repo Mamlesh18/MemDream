@@ -89,6 +89,32 @@ Chat only, no embeddings: Anthropic, Fireworks AI, OpenRouter, Groq, DeepSeek, M
 | Milvus | `milvus` | `pip install "memdream[milvus]"` | scope filter |
 | Azure AI Search | `azure_search` | `pip install "memdream[azure-search]"` | scope-prefixed ids and filter |
 
+## Rerankers (`rerank=`)
+
+Optional, and off by default. After the vector index finds candidates, a
+reranker reads the query and each candidate together and scores how well it
+answers. That score replaces embedding similarity in the ranking; importance,
+recency and status still apply, so an outdated memory stays demoted. If the
+reranker fails or times out, search falls back to the normal ranking.
+
+```python
+MemDream(..., rerank="cohere")                  # provider[:model]
+mem.search("what is my dog called?", rerank=False)  # skip it for one call
+```
+
+| Reranker | `rerank=` | Default model | Key | Install | Notes |
+|---|---|---|---|---|---|
+| Cohere | `cohere` | `rerank-v5.0-fast` | `COHERE_API_KEY` | included | `rerank-v5.0-pro` for the highest quality. |
+| Jina AI | `jina` | `jina-reranker-v3.5` | `JINA_API_KEY` | included | — |
+| Voyage AI | `voyage` | `rerank-3` | `VOYAGE_API_KEY` | included | `rerank-3-lite` for lower latency. |
+| Local cross-encoder | `local` | `cross-encoder/ms-marco-MiniLM-L-6-v2` | none | `pip install "memdream[rerank-local]"` | Runs on your machine; no key. `BAAI/bge-reranker-v2-m3` for non-English text. |
+| LiteLLM | `litellm` | you name it | each service's own | `pip install "memdream[litellm]"` | Bedrock, Azure AI, Together and more. Name the model as LiteLLM does. |
+
+Settings: `DREAM_RERANKER_CANDIDATES` (how many vector candidates are
+reranked, default 30), `DREAM_RERANKER_TIMEOUT_SECONDS` (8),
+`DREAM_RERANKER_FAIL_OPEN` (true), `DREAM_RERANKER_API_KEY`,
+`DREAM_RERANKER_BASE_URL`. A reranker is never sent `OPENAI_API_KEY`.
+
 ## Adding a provider
 
 If the service speaks the OpenAI API, it is one entry in

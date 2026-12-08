@@ -11,7 +11,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from memdream.engine.providers.registry import PROVIDERS, VECTOR_STORES
+from memdream.engine.providers.registry import PROVIDERS, RERANKERS, VECTOR_STORES
 
 DOC_PATH = Path(__file__).resolve().parents[3] / "docs" / "providers.md"
 
@@ -110,6 +110,42 @@ def render() -> str:
         lines.append(
             f"| {spec.label} | {target} | {_install(spec.extra)} | {_cell(spec.isolation)} |"
         )
+
+    lines += [
+        "",
+        "## Rerankers (`rerank=`)",
+        "",
+        "Optional, and off by default. After the vector index finds candidates, a",
+        "reranker reads the query and each candidate together and scores how well it",
+        "answers. That score replaces embedding similarity in the ranking; importance,",
+        "recency and status still apply, so an outdated memory stays demoted. If the",
+        "reranker fails or times out, search falls back to the normal ranking.",
+        "",
+        "```python",
+        'MemDream(..., rerank="cohere")                  # provider[:model]',
+        'mem.search("what is my dog called?", rerank=False)  # skip it for one call',
+        "```",
+        "",
+        "| Reranker | `rerank=` | Default model | Key | Install | Notes |",
+        "|---|---|---|---|---|---|",
+    ]
+    for spec in RERANKERS:
+        if spec.name == "fake":
+            continue
+        model = f"`{spec.model}`" if spec.model else "you name it"
+        key = f"`{spec.key_env}`" if spec.key_env else (
+            "each service's own" if spec.name == "litellm" else "none")
+        lines.append(
+            f"| {spec.label} | `{spec.name}` | {model} | {key} | {_install(spec.extra)} "
+            f"| {_cell(spec.note)} |"
+        )
+    lines += [
+        "",
+        "Settings: `DREAM_RERANKER_CANDIDATES` (how many vector candidates are",
+        "reranked, default 30), `DREAM_RERANKER_TIMEOUT_SECONDS` (8),",
+        "`DREAM_RERANKER_FAIL_OPEN` (true), `DREAM_RERANKER_API_KEY`,",
+        "`DREAM_RERANKER_BASE_URL`. A reranker is never sent `OPENAI_API_KEY`.",
+    ]
 
     lines += [
         "",

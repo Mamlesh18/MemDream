@@ -381,6 +381,7 @@ class _Operations:
         memory_types: list[str] | None = None,
         min_score: float | None = None,
         as_of: Any = None,
+        rerank: bool | None = None,
         **scope: Any,
     ) -> _Call:
         """Hybrid-ranked search: meaning, importance, confidence, recency and
@@ -405,6 +406,7 @@ class _Operations:
                     "memoryTypes": memory_types or None,
                     "minScore": min_score,
                     "asOf": _iso(as_of),
+                    "rerank": rerank,
                 },
             ),
         )

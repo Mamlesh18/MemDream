@@ -15,6 +15,19 @@ pip install memdream==0.3.0
 
 ### Added
 
+- Rerankers: `MemDream(..., rerank="cohere")`, also `"jina"`, `"voyage"`,
+  `"local"` (a cross-encoder on your machine, `pip install
+  "memdream[rerank-local]"`, no key) and `"litellm:<model>"` (Bedrock and
+  more). The best vector candidates (`DREAM_RERANKER_CANDIDATES`, 30) are
+  rescored against the query; that score replaces similarity in the hybrid
+  ranking, so importance, recency and status still apply and superseded
+  memories stay demoted. Off by default. A failing or slow reranker falls back
+  to the normal ranking (`DREAM_RERANKER_FAIL_OPEN`,
+  `DREAM_RERANKER_TIMEOUT_SECONDS`). `search(..., rerank=False)` skips it per
+  call, also as `rerank` on `POST /v1/memories/search`. Results carry
+  `scoreBreakdown.rerank`; `health()` reports the reranker. Keys come from each
+  service's own variable or `DREAM_RERANKER_API_KEY`, never `OPENAI_API_KEY`.
+
 - `vector="lancedb:<path>"` (`pip install "memdream[lancedb]"`): an embedded
   vector store like FAISS, with no server, but one table can be shared by
   several processes, or by several machines when the path is `s3://`, `gs://`

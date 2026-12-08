@@ -57,6 +57,7 @@ Add extras for the providers you use:
 pip install "memdream[anthropic]"          # Claude
 pip install "memdream[litellm]"           # Bedrock, Vertex AI, Cohere, Voyage, 100+ more
 pip install "memdream[lancedb]"           # embedded vector store, shareable via S3
+pip install "memdream[rerank-local]"      # rerank search results on your machine
 pip install "memdream[gemini,postgres]"    # several at once
 ```
 
@@ -142,6 +143,11 @@ found.as_context()             # "- User is vegetarian." — ready to drop into 
 for m in found:
     m.content, m.score, m.memory_type
 ```
+
+For sharper recall, add a reranker: `MemDream(..., rerank="cohere")` (or `"jina"`,
+`"voyage"`, `"local"` with no key). It rereads the best candidates against the
+question before ranking. Off by default; if it fails, search falls back to the
+normal ranking. Details in [`docs/providers.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/providers.md#rerankers-rerank).
 
 ### Add, edit and delete by hand
 
@@ -292,6 +298,7 @@ MemDream(
 | Embeddings (10 + LiteLLM) | OpenAI · Azure OpenAI · Gemini · Ollama · Mistral · Jina · Together · DeepInfra · LM Studio · vLLM · any OpenAI-compatible endpoint · Bedrock, Vertex AI, Cohere, Voyage via LiteLLM | same |
 | Database | `memory` (no server, for trying it) · MongoDB · PostgreSQL | — |
 | Vector index | FAISS (default, local files) · in-memory · LanceDB (local or S3, shareable) · MongoDB Atlas Vector Search · Qdrant · pgvector · Chroma · Pinecone · Milvus · Azure AI Search | — |
+| Reranker (optional) | Cohere · Jina · Voyage · local cross-encoder (no key) · Bedrock and more via LiteLLM | `COHERE_API_KEY`, `JINA_API_KEY`, `VOYAGE_API_KEY` |
 
 Every provider, its default model, key variable and install extra: [`docs/providers.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/providers.md).
 

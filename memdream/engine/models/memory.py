@@ -333,6 +333,10 @@ class ScoredMemory(BaseModel):
     confidence_score: float = 0.0
     recency_score: float = 0.0
     status_score: float = 0.0
+    #: The reranker's relevance score, when a reranker ran. It replaces
+    #: `semantic_similarity` in the weighted sum; similarity is kept for
+    #: explanation.
+    rerank_score: float | None = None
 
     def public_dump(self) -> dict[str, Any]:
         data = self.memory.public_dump()
@@ -344,4 +348,6 @@ class ScoredMemory(BaseModel):
             "recency": round(self.recency_score, 6),
             "status": round(self.status_score, 6),
         }
+        if self.rerank_score is not None:
+            data["scoreBreakdown"]["rerank"] = round(self.rerank_score, 6)
         return data

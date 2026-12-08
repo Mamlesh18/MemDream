@@ -127,6 +127,27 @@ print(memories.as_context())
 Anything not passed to the constructor is read from environment variables or a
 `.env` file. See [Configuration](#configuration).
 
+### Reranking
+
+```python
+mem = MemDream(..., rerank="cohere")            # or "jina", "voyage", "local", "litellm:<model>"
+mem.search("what is my dog called?")            # reranked
+mem.search("what is my dog called?", rerank=False)   # skip it for this call
+```
+
+The vector index finds candidates by embedding similarity; the reranker then
+reads the question and each of the top 30 candidates together and scores how
+well each answers. That score takes the place of similarity in the ranking, so
+importance, recency and status still count, and an outdated memory stays below
+the current one. Each result's `score_breakdown` shows both `semanticSimilarity`
+and `rerank`.
+
+It costs one extra call per search (hosted) or some CPU (`local`), so it is off
+by default. If the reranker errors or takes longer than
+`DREAM_RERANKER_TIMEOUT_SECONDS`, the search returns the normal ranking and logs
+a warning; set `DREAM_RERANKER_FAIL_OPEN=false` to get the error instead.
+Dream's own duplicate and contradiction checks do not use it.
+
 ### Hosted
 
 ```python
