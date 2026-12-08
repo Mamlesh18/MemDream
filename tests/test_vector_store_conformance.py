@@ -124,6 +124,38 @@ async def _pinecone_store() -> AsyncIterator[VectorStore]:
     await store.close()
 
 
+async def _atlas_emulated_store() -> AsyncIterator[VectorStore]:
+    """Atlas Vector Search semantics in-process, with a lagging index, so the
+    store's filtering, score scaling and read-your-writes run offline."""
+    from memdream.engine.providers.vector_store.mongodb_atlas_store import (
+        MongoAtlasVectorStore,
+    )
+    from tests._atlas_fake import FakeAtlasClient
+
+    store = MongoAtlasVectorStore(
+        uri="", client=FakeAtlasClient(lag=3), dimensions=DIM, wait_for_index=5.0
+    )
+    yield store
+    await store.close()
+
+
+async def _atlas_store() -> AsyncIterator[VectorStore]:
+    uri = os.environ.get("DREAM_TEST_ATLAS_URI")
+    if not uri:
+        pytest.skip("set DREAM_TEST_ATLAS_URI (Atlas or mongodb-atlas-local) to run this")
+
+    from memdream.engine.providers.vector_store.mongodb_atlas_store import (
+        MongoAtlasVectorStore,
+    )
+
+    store = MongoAtlasVectorStore(
+        uri=uri, database="memdream_conformance", collection="vectors",
+        index_name=f"conformance_{DIM}", dimensions=DIM, wait_for_index=30.0,
+    )
+    yield store
+    await store.close()
+
+
 STORES = {
     "memory": _memory_store,
     "faiss": _faiss_store,
@@ -131,6 +163,8 @@ STORES = {
     "pgvector": _pgvector_store,
     "chroma": _chroma_store,
     "pinecone": _pinecone_store,
+    "mongodb_atlas_emulated": _atlas_emulated_store,
+    "mongodb_atlas": _atlas_store,
 }
 
 
