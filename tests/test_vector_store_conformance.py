@@ -124,6 +124,16 @@ async def _pinecone_store() -> AsyncIterator[VectorStore]:
     await store.close()
 
 
+async def _lancedb_store() -> AsyncIterator[VectorStore]:
+    pytest.importorskip("lancedb", reason="lancedb not installed")
+    from memdream.engine.providers.vector_store.lancedb_store import LanceDBVectorStore
+
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
+        store = LanceDBVectorStore(uri=directory, table="conformance", dimensions=DIM)
+        yield store
+        await store.close()
+
+
 async def _atlas_emulated_store() -> AsyncIterator[VectorStore]:
     """Atlas Vector Search semantics in-process, with a lagging index, so the
     store's filtering, score scaling and read-your-writes run offline."""
@@ -163,6 +173,7 @@ STORES = {
     "pgvector": _pgvector_store,
     "chroma": _chroma_store,
     "pinecone": _pinecone_store,
+    "lancedb": _lancedb_store,
     "mongodb_atlas_emulated": _atlas_emulated_store,
     "mongodb_atlas": _atlas_store,
 }

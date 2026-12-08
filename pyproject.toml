@@ -53,6 +53,9 @@ pgvector = ["asyncpg>=0.29"]
 postgres = ["asyncpg>=0.29"]
 chroma = ["chromadb>=0.5"]
 pinecone = ["pinecone>=5.0"]
+# Embedded, files on disk or object storage; shareable across machines.
+# pyarrow < 19 with lancedb crashes the process once onnxruntime is imported.
+lancedb = ["lancedb>=0.40", "pyarrow>=19"]
 milvus = ["pymilvus>=2.4"]
 azure-search = ["azure-search-documents>=11.5", "azure-core>=1.30"]
 

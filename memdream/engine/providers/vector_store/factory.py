@@ -45,6 +45,16 @@ def build_vector_store(
             dimensions=dims,
         )
 
+    if name == "lancedb":
+        from memdream.engine.providers.vector_store.lancedb_store import LanceDBVectorStore
+
+        return LanceDBVectorStore(
+            uri=settings.lancedb_uri,
+            table=settings.lancedb_table,
+            dimensions=dims,
+            read_consistency_seconds=settings.lancedb_read_consistency_seconds,
+        )
+
     if name == "mongodb_atlas":
         from memdream.engine.providers.vector_store.mongodb_atlas_store import (
             MongoAtlasVectorStore,

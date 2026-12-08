@@ -257,6 +257,7 @@ memory's embedding and can always be rebuilt from it.
 | `DREAM_VECTOR_PROVIDER` | Extra | Settings |
 |---|---|---|
 | `faiss` *(default)* | — | `DREAM_FAISS_PATH` (default `./data/faiss`), `DREAM_FAISS_MAX_LOADED_INDEXES` (128) |
+| `lancedb` | `lancedb` | `DREAM_LANCEDB_URI` (default `./data/lancedb`; `s3://…`, `gs://…`, `az://…` to share one table between machines, with the usual cloud credentials), `DREAM_LANCEDB_TABLE`, `DREAM_LANCEDB_READ_CONSISTENCY_SECONDS` (0: every read sees other processes' writes) |
 | `mongodb_atlas` | — | Reuses `DREAM_MONGODB_URI` / `DREAM_MONGODB_DATABASE`; override with `DREAM_ATLAS_VECTOR_URI`, `DREAM_ATLAS_VECTOR_DATABASE`. `DREAM_ATLAS_VECTOR_COLLECTION` (`memdream_vectors`), `DREAM_ATLAS_VECTOR_INDEX`, `DREAM_ATLAS_VECTOR_WAIT_SECONDS` (10). Needs Atlas or a local Atlas deployment: plain Community Server has no `$vectorSearch` |
 | `qdrant` | `qdrant` | `DREAM_QDRANT_URL`, `DREAM_QDRANT_API_KEY`, `DREAM_QDRANT_COLLECTION` |
 | `pgvector` | `pgvector` | `DREAM_POSTGRES_DSN`, `DREAM_PGVECTOR_TABLE` |
@@ -268,7 +269,8 @@ memory's embedding and can always be rebuilt from it.
 
 FAISS is a library, not a server: its index is files on local disk, so it suits a
 single API process. For several replicas, use a vector store that runs as a
-service. See [Scaling](#scaling).
+service, or LanceDB on shared object storage (`DREAM_LANCEDB_URI=s3://…`), which
+needs no server. See [Scaling](#scaling).
 
 ### Authentication
 
