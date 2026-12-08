@@ -58,6 +58,7 @@ pip install "memdream[anthropic]"          # Claude
 pip install "memdream[litellm]"           # Bedrock, Vertex AI, Cohere, Voyage, 100+ more
 pip install "memdream[lancedb]"           # embedded vector store, shareable via S3
 pip install "memdream[rerank-local]"      # rerank search results on your machine
+pip install "memdream[langchain]"         # LangChain middleware, tools, retriever
 pip install "memdream[gemini,postgres]"    # several at once
 ```
 
@@ -200,6 +201,18 @@ mem.add(user_message)                                            # remember
 becomes context for answering itself. In a web server, use `AsyncMemDream` (the
 same methods, awaited) and do the `add` in the background so the user is not
 waiting on it.
+
+**LangChain** has it built in. One middleware does both halves:
+
+```python
+from memdream.integrations.langchain import MemDreamMiddleware
+
+agent = create_agent("openai:gpt-4o-mini", middleware=[MemDreamMiddleware(mem)],
+                     context_schema=Context)          # Context carries user_id
+```
+
+There are also `save_memory`/`search_memory` tools and a retriever:
+[`docs/langchain.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/langchain.md).
 
 Working examples: [`examples/custom_agent.py`](https://github.com/Mamlesh18/MemDream/blob/main/examples/custom_agent.py) (any
 framework) · [`examples/semantic_kernel_agent.py`](https://github.com/Mamlesh18/MemDream/blob/main/examples/semantic_kernel_agent.py)
@@ -489,6 +502,7 @@ the REST endpoints: [`docs/self-hosting.md`](https://github.com/Mamlesh18/MemDre
 | [`docs/benchmarks.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/benchmarks.md) | Evaluation results and how to reproduce them |
 | [`docs/prompts.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/prompts.md) | Instructions, and replacing a step's prompt |
 | [`docs/providers.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/providers.md) | Every LLM, embedding and vector store provider |
+| [`docs/langchain.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/langchain.md) | LangChain middleware, tools and retriever |
 | [`docs/concepts.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/concepts.md) | Scope, the memory lifecycle, ranking and Dream |
 | [`config/dream.yaml`](https://github.com/Mamlesh18/MemDream/blob/main/config/dream.yaml) | Every tunable, annotated |
 | [`examples/`](https://github.com/Mamlesh18/MemDream/blob/main/examples/) | Runnable integrations |
