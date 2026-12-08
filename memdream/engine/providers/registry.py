@@ -432,3 +432,53 @@ VECTOR_STORES: tuple[VectorStoreSpec, ...] = (
 VECTOR_BY_NAME: dict[str, VectorStoreSpec] = {spec.name: spec for spec in VECTOR_STORES}
 VECTOR_PROVIDERS: tuple[str, ...] = tuple(spec.name for spec in VECTOR_STORES)
 VECTOR_TARGET_FIELD: dict[str, str] = {spec.name: spec.target_field for spec in VECTOR_STORES}
+
+
+# --------------------------------------------------------------------------- #
+# Rerankers
+# --------------------------------------------------------------------------- #
+
+
+@dataclass(frozen=True)
+class RerankerSpec:
+    name: str
+    label: str
+    #: Default model. Empty means the user must name one.
+    model: str = ""
+    #: The service's rerank endpoint, for hosted APIs.
+    url: str = ""
+    #: The service's own key variable. Never OPENAI_API_KEY.
+    key_env: str = ""
+    extra: str | None = None
+    website: str = ""
+    note: str = ""
+
+
+RERANKERS: tuple[RerankerSpec, ...] = (
+    RerankerSpec("cohere", "Cohere", "rerank-v5.0-fast",
+                 url="https://api.cohere.com/v2/rerank", key_env="COHERE_API_KEY",
+                 website="https://docs.cohere.com/docs/rerank",
+                 note="`rerank-v5.0-pro` for the highest quality."),
+    RerankerSpec("jina", "Jina AI", "jina-reranker-v3.5",
+                 url="https://api.jina.ai/v1/rerank", key_env="JINA_API_KEY",
+                 website="https://jina.ai/reranker/"),
+    RerankerSpec("voyage", "Voyage AI", "rerank-3",
+                 url="https://api.voyageai.com/v1/rerank", key_env="VOYAGE_API_KEY",
+                 website="https://docs.voyageai.com/docs/reranker",
+                 note="`rerank-3-lite` for lower latency."),
+    RerankerSpec("local", "Local cross-encoder", "cross-encoder/ms-marco-MiniLM-L-6-v2",
+                 extra="rerank-local",
+                 website="https://sbert.net/docs/cross_encoder/pretrained_models.html",
+                 note="Runs on your machine; no key. `BAAI/bge-reranker-v2-m3` for "
+                 "non-English text."),
+    RerankerSpec("litellm", "LiteLLM", "", extra="litellm",
+                 website="https://docs.litellm.ai/docs/rerank",
+                 note="Bedrock, Azure AI, Together and more. Name the model as LiteLLM "
+                 "does."),
+    RerankerSpec("fake", "Fake (tests)", "word-overlap",
+                 note="Offline word-overlap scoring for tests."),
+)
+
+RERANKER_BY_NAME: dict[str, RerankerSpec] = {spec.name: spec for spec in RERANKERS}
+#: "none" turns reranking off, and is the default.
+RERANKER_PROVIDERS: tuple[str, ...] = ("none", *RERANKER_BY_NAME)

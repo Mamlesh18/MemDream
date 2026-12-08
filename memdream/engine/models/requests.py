@@ -125,6 +125,9 @@ class SearchMemoryRequest(_ScopedRequest):
     #: Point-in-time query: only memories whose validity window contains this
     #: instant. Answers "what was true on date X?".
     as_of: datetime | None = None
+    #: False skips the configured reranker for this search. None uses it when
+    #: one is configured.
+    rerank: bool | None = None
 
 
 class SearchMemoryResponse(_APIModel):

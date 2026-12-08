@@ -67,7 +67,12 @@ EMBEDDING_DIMENSION_FIELD: dict[str, str] = {
 VECTOR_TARGET_FIELD: dict[str, str] = dict(_registry.VECTOR_TARGET_FIELD)
 
 #: The keywords this module understands.
-SHORTHAND_KEYS: tuple[str, ...] = ("llm", "embeddings", "vector", "database", "prompts")
+SHORTHAND_KEYS: tuple[str, ...] = (
+    "llm", "embeddings", "vector", "database", "prompts", "rerank",
+)
+
+#: Rerankers by name, including "none".
+RERANKERS: dict[str, str] = {name: name for name in _registry.RERANKER_PROVIDERS}
 
 
 def _split(value: str, kind: str) -> tuple[str, str]:
@@ -154,6 +159,9 @@ def expand(overrides: dict[str, Any]) -> dict[str, Any]:
     elif isinstance(prompts, dict) and prompts:
         resolved["prompts"] = prompts
 
+    if "rerank" in overrides:
+        resolved.update(_rerank(overrides["rerank"]))
+
     return resolved
 
 
@@ -174,3 +182,21 @@ def _database(dsn: str) -> dict[str, Any]:
         f"Unrecognised database connection string {dsn.split('://')[0]!r}. "
         "Expected one starting mongodb://, mongodb+srv://, or postgresql://.",
     )
+
+
+def _rerank(value: Any) -> dict[str, Any]:
+    """`rerank="cohere"`, `rerank="cohere:rerank-v5.0-pro"`, `rerank="local"`;
+    False or None turns it off."""
+    if value is None or value is False or value == "":
+        return {"reranker_provider": "none"}
+    if value is True:
+        raise ConfigurationError(
+            'rerank=True does not say which reranker. Use rerank="cohere", "jina", '
+            '"voyage", "local" or "litellm:<model>".'
+        )
+    provider, model = _split(str(value), "rerank")
+    _known(provider, RERANKERS, "reranker")
+    resolved: dict[str, Any] = {"reranker_provider": provider}
+    if model:
+        resolved["reranker_model"] = model
+    return resolved

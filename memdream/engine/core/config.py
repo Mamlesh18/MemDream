@@ -32,6 +32,7 @@ from pydantic_settings import (
 from memdream.engine.providers.registry import (
     EMBEDDING_PROVIDERS,
     LLM_PROVIDERS,
+    RERANKER_PROVIDERS,
     VECTOR_PROVIDERS,
 )
 
@@ -40,6 +41,7 @@ from memdream.engine.providers.registry import (
 LLMProviderName = Literal[LLM_PROVIDERS]  # type: ignore[valid-type]
 EmbeddingProviderName = Literal[EMBEDDING_PROVIDERS]  # type: ignore[valid-type]
 VectorProviderName = Literal[VECTOR_PROVIDERS]  # type: ignore[valid-type]
+RerankerProviderName = Literal[RERANKER_PROVIDERS]  # type: ignore[valid-type]
 
 
 def _parse_string_list(value: Any) -> Any:
@@ -599,6 +601,28 @@ class Settings(BaseSettings):
     #: company's server.
     llm_api_key: str = ""
     embedding_api_key: str = ""
+
+    #: Reranking: after the vector index finds candidates, a reranker reads
+    #: the query and each candidate together and scores how well it answers.
+    #: More accurate than embedding similarity, and slower and (for hosted
+    #: rerankers) billed per search, so it is off by default. Used by search
+    #: only; Dream's duplicate and contradiction checks keep embedding
+    #: similarity, whose thresholds are calibrated for it.
+    reranker_provider: RerankerProviderName = "none"
+    #: Empty = the provider's default (docs/providers.md).
+    reranker_model: str = ""
+    #: Otherwise each provider's own variable (COHERE_API_KEY, ...). Never
+    #: OPENAI_API_KEY.
+    reranker_api_key: str = ""
+    #: Override the service's rerank endpoint (a proxy, a regional endpoint).
+    reranker_base_url: str = ""
+    #: How many vector candidates are reranked. The rest are dropped: their
+    #: scores would be on a different scale.
+    reranker_candidates: int = Field(default=30, ge=1, le=1000)
+    reranker_timeout_seconds: float = Field(default=8.0, gt=0)
+    #: If the reranker fails or times out, return the normal hybrid ranking
+    #: (and log a warning) rather than failing the search.
+    reranker_fail_open: bool = True
 
     # Read from the *unprefixed* `AZURE_OPENAI_*` names — the conventional
     # spelling, and what every Azure tutorial and `.env.example` uses. Without
