@@ -43,6 +43,9 @@ class Chat:
     #: Whether the endpoint is known to accept `response_format: json_object`.
     #: When it is not, MemDream skips the request rather than retrying.
     json_mode: bool = True
+    #: The service fixes temperature itself and rejects any other value (Kimi
+    #: K3), so MemDream must not send one.
+    fixed_sampling: bool = False
 
 
 @dataclass(frozen=True)
@@ -191,8 +194,10 @@ PROVIDERS: tuple[Provider, ...] = (
         adapter="openai",
         base_url="https://api.moonshot.ai/v1",
         key_env="MOONSHOT_API_KEY",
-        chat=Chat("kimi-k3.1-pro"),
+        chat=Chat("kimi-k3.1-pro", fixed_sampling=True),
         website="https://platform.kimi.ai",
+        note="K3 models fix temperature at 1.0, so MemDream sends none; "
+        "DREAM_LLM__TEMPERATURE has no effect here.",
     ),
     Provider(
         name="xai",

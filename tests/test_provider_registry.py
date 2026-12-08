@@ -151,6 +151,8 @@ async def test_every_chat_provider_speaks_to_its_own_endpoint(provider, wire, mo
     body = json.loads(request.content)
     assert body["model"] == _chat_model(provider, overrides)
     assert ("response_format" in body) == provider.chat.json_mode
+    # A service that fixes sampling rejects any temperature (Kimi K3).
+    assert ("temperature" in body) == (not provider.chat.fixed_sampling)
 
 
 @pytest.mark.asyncio

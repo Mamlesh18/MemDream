@@ -42,7 +42,7 @@ a PR that flips `verified=True` in the registry is very welcome.
 | Groq | `groq` | `llama-3.3-70b-versatile` | `GROQ_API_KEY` | included | offline | — |
 | DeepSeek | `deepseek` | — | `DEEPSEEK_API_KEY` | included | offline | Name a current model: `deepseek:<model>` (models were renamed in 2026). |
 | Mistral AI | `mistral` | `mistral-small-latest` | `MISTRAL_API_KEY` | included | offline | — |
-| Moonshot AI (Kimi) | `moonshot` | `kimi-k3.1-pro` | `MOONSHOT_API_KEY` | included | offline | — |
+| Moonshot AI (Kimi) | `moonshot` | `kimi-k3.1-pro` | `MOONSHOT_API_KEY` | included | offline | K3 models fix temperature at 1.0, so MemDream sends none; DREAM_LLM__TEMPERATURE has no effect here. |
 | xAI (Grok) | `xai` | — | `XAI_API_KEY` | included | offline | Name a model: `xai:<model>`. GET /v1/models lists yours. |
 | Cerebras | `cerebras` | `gpt-oss-120b` | `CEREBRAS_API_KEY` | included | offline | — |
 | DeepInfra | `deepinfra` | — | `DEEPINFRA_API_KEY` | included | offline | Name a chat model: `deepinfra:<org>/<model>`. |
