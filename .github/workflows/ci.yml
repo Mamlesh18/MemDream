@@ -46,7 +46,7 @@ jobs:
 
   integration:
     # The suites that are skipped offline: real MongoDB (indexes, schema
-    # migration), the pgvector store and the Qdrant store.
+    # migration), the pgvector, Qdrant and MongoDB Atlas Vector Search stores.
     runs-on: ubuntu-latest
     services:
       mongo:
@@ -65,10 +65,16 @@ jobs:
       qdrant:
         image: qdrant/qdrant:latest
         ports: ["6333:6333"]
+      # A local Atlas deployment: mongod plus the search process that serves
+      # $vectorSearch. Its image declares a healthcheck, which Actions waits on.
+      atlas:
+        image: mongodb/mongodb-atlas-local:8.0.38
+        ports: ["27018:27017"]
     env:
       DREAM_TEST_MONGODB_URI: mongodb://localhost:27017
       DREAM_TEST_POSTGRES_DSN: postgresql://memdream:memdream@localhost:5432/memdream_test
       DREAM_TEST_QDRANT_URL: http://localhost:6333
+      DREAM_TEST_ATLAS_URI: mongodb://localhost:27018/?directConnection=true
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6

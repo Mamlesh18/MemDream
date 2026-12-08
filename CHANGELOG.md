@@ -16,6 +16,14 @@ pip install memdream==0.2.0
 ### Added
 
 - Jina AI embeddings through `embeddings="jina"`, using `JINA_API_KEY`.
+- `vector="mongodb_atlas"`: MongoDB Atlas Vector Search, in the MongoDB
+  deployment MemDream already uses, with no extra install. Works on Atlas and on
+  local Atlas deployments (`mongodb/mongodb-atlas-local`). Scope is a
+  pre-filter in the index. Writes wait until the index reflects them, so the
+  duplicate check right after a write sees it (`DREAM_ATLAS_VECTOR_WAIT_SECONDS`,
+  0 to skip). Scores are converted back from Atlas's 0-1 scale to cosine, so
+  similarity thresholds mean the same as on every other store. Tested in CI
+  against a real local Atlas deployment.
 - `pip install "memdream[litellm]"`: one optional adapter for 100+ services,
   including AWS Bedrock, Google Vertex AI, Cohere and Voyage, for chat and
   embeddings. Name the model as LiteLLM does:
