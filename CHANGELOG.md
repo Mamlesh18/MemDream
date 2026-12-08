@@ -15,6 +15,17 @@ pip install memdream==0.3.0
 
 ### Added
 
+- LangChain 1.x integration, `pip install "memdream[langchain]"`
+  ([docs/langchain.md](docs/langchain.md)):
+  - `MemDreamMiddleware` for `create_agent`: searches memory once per run
+    and adds what it finds to the system prompt on every model call, then
+    gives the user's message to MemDream after the run.
+  - `memdream_tools()`: `save_memory` and `search_memory`.
+  - `MemDreamRetriever`: memories as Documents.
+  - The user comes from `scope=` or the run's context, never from the model.
+  - Works with `MemDream`, `AsyncMemDream`, `DreamClient` and
+    `AsyncDreamClient`, under `invoke` and `ainvoke`.
+
 - Rerankers: `MemDream(..., rerank="cohere")`, also `"jina"`, `"voyage"`,
   `"local"` (a cross-encoder on your machine, `pip install
   "memdream[rerank-local]"`, no key) and `"litellm:<model>"` (Bedrock and
