@@ -82,7 +82,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: python -m pip install --upgrade pip
-      - run: pip install -e ".[dev,postgres,pgvector,qdrant]"
+      - run: pip install -e ".[dev,postgres,pgvector,qdrant,lancedb]"
       - run: pytest -q
 
   package:

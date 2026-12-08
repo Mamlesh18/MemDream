@@ -13,6 +13,15 @@ pip install memdream==0.3.0
 
 ## [Unreleased]
 
+### Added
+
+- `vector="lancedb:<path>"` (`pip install "memdream[lancedb]"`): an embedded
+  vector store like FAISS, with no server, but one table can be shared by
+  several processes, or by several machines when the path is `s3://`, `gs://`
+  or `az://`. Scope is a pre-filter; by default every read sees other
+  processes' writes (`DREAM_LANCEDB_READ_CONSISTENCY_SECONDS`). Runs in the
+  conformance suite on every CI run.
+
 ## [0.3.0] - 2026-12-08
 
 Cloud platforms through LiteLLM (Bedrock, Vertex AI, Cohere, Voyage and 100+

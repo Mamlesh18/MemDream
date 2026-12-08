@@ -533,6 +533,15 @@ class Settings(BaseSettings):
     qdrant_api_key: str = ""
     qdrant_collection: str = "memdream"
 
+    #: LanceDB: a local directory, or s3:// / gs:// / az:// for a table shared
+    #: by several machines. Object-storage credentials come from the usual
+    #: AWS_* / GOOGLE_* / AZURE_* variables, read by LanceDB.
+    lancedb_uri: str = "./data/lancedb"
+    lancedb_table: str = "memdream"
+    #: 0 = every read sees other processes' writes. Raise it to save a
+    #: metadata request per read on object storage.
+    lancedb_read_consistency_seconds: float = 0.0
+
     #: MongoDB Atlas Vector Search. Empty URI and database mean "the ones
     #: MemDream already uses" (DREAM_MONGODB_URI / DREAM_MONGODB_DATABASE), so
     #: memories and their vectors share one deployment.

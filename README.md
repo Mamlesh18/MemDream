@@ -56,6 +56,7 @@ Add extras for the providers you use:
 ```bash
 pip install "memdream[anthropic]"          # Claude
 pip install "memdream[litellm]"           # Bedrock, Vertex AI, Cohere, Voyage, 100+ more
+pip install "memdream[lancedb]"           # embedded vector store, shareable via S3
 pip install "memdream[gemini,postgres]"    # several at once
 ```
 
@@ -290,7 +291,7 @@ MemDream(
 | LLM (19 + LiteLLM) | OpenAI · Azure OpenAI · Anthropic · Gemini · Ollama · Groq · DeepSeek · Mistral · Moonshot (Kimi) · xAI · Together · Fireworks · Cerebras · DeepInfra · SambaNova · OpenRouter · Hugging Face · LM Studio · vLLM · any OpenAI-compatible endpoint · **Bedrock, Vertex AI, Cohere and 100+ more via LiteLLM** | each provider's own variable: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, … |
 | Embeddings (10 + LiteLLM) | OpenAI · Azure OpenAI · Gemini · Ollama · Mistral · Jina · Together · DeepInfra · LM Studio · vLLM · any OpenAI-compatible endpoint · Bedrock, Vertex AI, Cohere, Voyage via LiteLLM | same |
 | Database | `memory` (no server, for trying it) · MongoDB · PostgreSQL | — |
-| Vector index | FAISS (default, local files) · in-memory · MongoDB Atlas Vector Search · Qdrant · pgvector · Chroma · Pinecone · Milvus · Azure AI Search | — |
+| Vector index | FAISS (default, local files) · in-memory · LanceDB (local or S3, shareable) · MongoDB Atlas Vector Search · Qdrant · pgvector · Chroma · Pinecone · Milvus · Azure AI Search | — |
 
 Every provider, its default model, key variable and install extra: [`docs/providers.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/providers.md).
 
@@ -498,7 +499,8 @@ Alpha. The interfaces are settled; the tuning is not.
 - **Extraction quality dominates everything downstream.** A fact extracted
   ambiguously will be consolidated ambiguously — tune `extraction.md` first.
 - **The default FAISS index is local files.** Fine for one machine. If several
-  machines share one memory, use a vector server (Qdrant, pgvector, …).
+  machines share one memory, use LanceDB on S3 or a vector server (Qdrant,
+  pgvector, …).
 - **Sensitivity is a single flag.** `allow_sensitive` covers credentials, health,
   financial and address data together, so you cannot yet keep allergies while
   refusing API keys. Per-category policy is planned.
