@@ -15,6 +15,8 @@ pip install memdream==0.3.0
 
 ### Added
 
+- Alibaba Cloud Model Studio (Qwen) chat provider via `llm="qwen:qwen-plus"`.
+
 - `vector="lancedb:<path>"` (`pip install "memdream[lancedb]"`): an embedded
   vector store like FAISS, with no server, but one table can be shared by
   several processes, or by several machines when the path is `s3://`, `gs://`
