@@ -15,6 +15,7 @@ pip install memdream==0.2.0
 
 ### Added
 
+- Jina AI embeddings through `embeddings="jina"`, using `JINA_API_KEY`.
 - `vector="mongodb_atlas"`: MongoDB Atlas Vector Search, in the MongoDB
   deployment MemDream already uses, with no extra install. Works on Atlas and on
   local Atlas deployments (`mongodb/mongodb-atlas-local`). Scope is a

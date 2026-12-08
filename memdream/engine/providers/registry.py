@@ -141,6 +141,17 @@ PROVIDERS: tuple[Provider, ...] = (
         website="https://www.together.ai",
     ),
     Provider(
+        name="jina",
+        label="Jina AI",
+        adapter="openai",
+        base_url="https://api.jina.ai/v1",
+        key_env="JINA_API_KEY",
+        embeddings=Embeddings("jina-embeddings-v3", 1024),
+        website="https://jina.ai/embeddings/",
+        verified=True,
+        note="Uses generic embeddings for both memories and queries.",
+    ),
+    Provider(
         name="fireworks",
         label="Fireworks AI",
         adapter="openai",
