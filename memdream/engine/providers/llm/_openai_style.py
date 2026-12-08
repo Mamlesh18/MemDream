@@ -87,6 +87,7 @@ class OpenAIStyleLLMProvider(LLMProvider):
         label: str,
         settings: LLMSettings | None = None,
         supports_json_mode: bool = True,
+        sends_temperature: bool = True,
     ) -> None:
         self._client = client
         self._model = model
@@ -96,6 +97,8 @@ class OpenAIStyleLLMProvider(LLMProvider):
         # Negotiated at runtime: an endpoint that rejects `response_format` has
         # it disabled permanently rather than failing every subsequent call.
         self._supports_json_mode = supports_json_mode
+        #: False for services that fix sampling and reject a temperature.
+        self._sends_temperature = sends_temperature
 
     @property
     def model_name(self) -> str:
@@ -109,9 +112,10 @@ class OpenAIStyleLLMProvider(LLMProvider):
         kwargs: dict[str, Any] = {
             "model": self._model,
             "messages": messages,
-            "temperature": temperature,
             "max_tokens": max_tokens,
         }
+        if self._sends_temperature:
+            kwargs["temperature"] = temperature
         if self._supports_json_mode:
             kwargs["response_format"] = {"type": "json_object"}
 

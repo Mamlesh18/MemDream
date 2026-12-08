@@ -32,6 +32,7 @@ class OpenAICompatibleLLMProvider(OpenAIStyleLLMProvider):
         label: str = "openai",
         settings: Settings | None = None,
         supports_json_mode: bool = True,
+        sends_temperature: bool = True,
     ) -> None:
         try:
             from openai import AsyncOpenAI
@@ -53,6 +54,7 @@ class OpenAICompatibleLLMProvider(OpenAIStyleLLMProvider):
             label=label,
             settings=llm_settings,
             supports_json_mode=supports_json_mode,
+            sends_temperature=sends_temperature,
         )
 
 
@@ -71,4 +73,5 @@ def from_settings(settings: Settings, provider: str) -> OpenAICompatibleLLMProvi
         label=provider,
         settings=settings,
         supports_json_mode=endpoint.provider.chat.json_mode,
+        sends_temperature=not endpoint.provider.chat.fixed_sampling,
     )

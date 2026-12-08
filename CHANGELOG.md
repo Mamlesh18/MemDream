@@ -23,6 +23,11 @@ pip install memdream==0.2.0
   0 to skip). Scores are converted back from Atlas's 0-1 scale to cosine, so
   similarity thresholds mean the same as on every other store. Tested in CI
   against a real local Atlas deployment.
+- Moonshot AI (Kimi) as an LLM provider: `llm="moonshot:<model>"` (default
+  `kimi-k3.1-pro`), key from `MOONSHOT_API_KEY`, OpenAI-compatible endpoint at
+  `https://api.moonshot.ai/v1`. K3 models fix temperature and reject any
+  other value, so a registry flag (`Chat(fixed_sampling=True)`) stops
+  MemDream sending one. Contributed by @coderanik (#56).
 - `pip install "memdream[litellm]"`: one optional adapter for 100+ services,
   including AWS Bedrock, Google Vertex AI, Cohere and Voyage, for chat and
   embeddings. Name the model as LiteLLM does:
