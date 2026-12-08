@@ -15,6 +15,9 @@ pip install memdream==0.2.0
 
 ### Added
 
+- Moonshot AI (Kimi) as an LLM provider: `llm="moonshot:<model>"` (default
+  `kimi-k3.1-pro`), key from `MOONSHOT_API_KEY`, OpenAI-compatible endpoint at
+  `https://api.moonshot.ai/v1`.
 - `pip install "memdream[litellm]"`: one optional adapter for 100+ services,
   including AWS Bedrock, Google Vertex AI, Cohere and Voyage, for chat and
   embeddings. Name the model as LiteLLM does:

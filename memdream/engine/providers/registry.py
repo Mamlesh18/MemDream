@@ -186,6 +186,15 @@ PROVIDERS: tuple[Provider, ...] = (
         website="https://console.mistral.ai",
     ),
     Provider(
+        name="moonshot",
+        label="Moonshot AI (Kimi)",
+        adapter="openai",
+        base_url="https://api.moonshot.ai/v1",
+        key_env="MOONSHOT_API_KEY",
+        chat=Chat("kimi-k3.1-pro"),
+        website="https://platform.kimi.ai",
+    ),
+    Provider(
         name="xai",
         label="xAI (Grok)",
         adapter="openai",
