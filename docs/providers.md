@@ -62,6 +62,7 @@ a PR that flips `verified=True` in the registry is very welcome.
 | Google Gemini | `gemini` | `gemini-embedding-001` | 768 | `GEMINI_API_KEY` | offline |
 | Ollama | `ollama` | `nomic-embed-text` | 768 | none | offline |
 | Together AI | `together` | `BAAI/bge-base-en-v1.5` | 768 | `TOGETHER_API_KEY` | offline |
+| Jina AI | `jina` | `jina-embeddings-v3` | 1024 | `JINA_API_KEY` | yes |
 | Mistral AI | `mistral` | `mistral-embed` | 1024 | `MISTRAL_API_KEY` | offline |
 | DeepInfra | `deepinfra` | `BAAI/bge-large-en-v1.5` | 1024 | `DEEPINFRA_API_KEY` | offline |
 | LM Studio | `lmstudio` | — | you set it | none | offline |

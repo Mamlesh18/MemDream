@@ -15,6 +15,7 @@ pip install memdream==0.2.0
 
 ### Added
 
+- Jina AI embeddings through `embeddings="jina"`, using `JINA_API_KEY`.
 - `pip install "memdream[litellm]"`: one optional adapter for 100+ services,
   including AWS Bedrock, Google Vertex AI, Cohere and Voyage, for chat and
   embeddings. Name the model as LiteLLM does:
