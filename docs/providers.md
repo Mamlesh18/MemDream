@@ -42,6 +42,7 @@ a PR that flips `verified=True` in the registry is very welcome.
 | Groq | `groq` | `llama-3.3-70b-versatile` | `GROQ_API_KEY` | included | offline | — |
 | DeepSeek | `deepseek` | — | `DEEPSEEK_API_KEY` | included | offline | Name a current model: `deepseek:<model>` (models were renamed in 2026). |
 | Mistral AI | `mistral` | `mistral-small-latest` | `MISTRAL_API_KEY` | included | offline | — |
+| Moonshot AI (Kimi) | `moonshot` | `kimi-k3.1-pro` | `MOONSHOT_API_KEY` | included | offline | — |
 | xAI (Grok) | `xai` | — | `XAI_API_KEY` | included | offline | Name a model: `xai:<model>`. GET /v1/models lists yours. |
 | Cerebras | `cerebras` | `gpt-oss-120b` | `CEREBRAS_API_KEY` | included | offline | — |
 | DeepInfra | `deepinfra` | — | `DEEPINFRA_API_KEY` | included | offline | Name a chat model: `deepinfra:<org>/<model>`. |
@@ -70,7 +71,7 @@ a PR that flips `verified=True` in the registry is very welcome.
 | Any OpenAI-compatible endpoint | `openai_compatible` | — | 1536 | none | offline |
 | Offline fake | `fake` | `fake` | 256 | none | offline |
 
-Chat only, no embeddings: Anthropic, Fireworks AI, OpenRouter, Groq, DeepSeek, xAI (Grok), Cerebras, SambaNova, Hugging Face Inference Providers.
+Chat only, no embeddings: Anthropic, Fireworks AI, OpenRouter, Groq, DeepSeek, Moonshot AI (Kimi), xAI (Grok), Cerebras, SambaNova, Hugging Face Inference Providers.
 
 ## Vector stores (`vector=`)
 
