@@ -8,14 +8,21 @@ version may contain breaking changes, and they are always listed.
 Install a specific release:
 
 ```bash
-pip install memdream==0.2.0
+pip install memdream==0.3.0
 ```
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-08
+
+Cloud platforms through LiteLLM (Bedrock, Vertex AI, Cohere, Voyage and 100+
+more), MongoDB Atlas Vector Search with no extra service, and two community
+providers: Moonshot (Kimi) and Jina embeddings.
+
 ### Added
 
 - Jina AI embeddings through `embeddings="jina"`, using `JINA_API_KEY`.
+  Tested against the live API. Contributed by @AryaLolusare2712 (#57).
 - `vector="mongodb_atlas"`: MongoDB Atlas Vector Search, in the MongoDB
   deployment MemDream already uses, with no extra install. Works on Atlas and on
   local Atlas deployments (`mongodb/mongodb-atlas-local`). Scope is a
@@ -188,7 +195,8 @@ First tagged release.
 - Library mode now logs warnings only, to stderr; pass `log_level="INFO"` for
   the previous detail.
 
-[Unreleased]: https://github.com/Mamlesh18/MemDream/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Mamlesh18/MemDream/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Mamlesh18/MemDream/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Mamlesh18/MemDream/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/Mamlesh18/MemDream/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Mamlesh18/MemDream/releases/tag/v0.1.1

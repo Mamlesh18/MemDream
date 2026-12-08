@@ -59,7 +59,7 @@ pip install "memdream[litellm]"           # Bedrock, Vertex AI, Cohere, Voyage, 
 pip install "memdream[gemini,postgres]"    # several at once
 ```
 
-Pin a version (`memdream==0.2.0`) in anything that matters. Releases and upgrade
+Pin a version (`memdream==0.3.0`) in anything that matters. Releases and upgrade
 notes: [`CHANGELOG.md`](https://github.com/Mamlesh18/MemDream/blob/main/CHANGELOG.md). The latest unreleased code:
 `pip install "memdream @ git+https://github.com/Mamlesh18/MemDream.git"`.
 
