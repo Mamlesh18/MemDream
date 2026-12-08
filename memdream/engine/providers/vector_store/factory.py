@@ -45,6 +45,20 @@ def build_vector_store(
             dimensions=dims,
         )
 
+    if name == "mongodb_atlas":
+        from memdream.engine.providers.vector_store.mongodb_atlas_store import (
+            MongoAtlasVectorStore,
+        )
+
+        return MongoAtlasVectorStore(
+            uri=settings.atlas_vector_uri or settings.mongodb_uri,
+            database=settings.atlas_vector_database or settings.mongodb_database,
+            collection=settings.atlas_vector_collection,
+            index_name=settings.atlas_vector_index,
+            dimensions=dims,
+            wait_for_index=settings.atlas_vector_wait_seconds,
+        )
+
     if name == "pgvector":
         from memdream.engine.providers.vector_store.pgvector_store import PgVectorStore
 

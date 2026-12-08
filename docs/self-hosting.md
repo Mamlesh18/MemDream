@@ -257,6 +257,7 @@ memory's embedding and can always be rebuilt from it.
 | `DREAM_VECTOR_PROVIDER` | Extra | Settings |
 |---|---|---|
 | `faiss` *(default)* | — | `DREAM_FAISS_PATH` (default `./data/faiss`), `DREAM_FAISS_MAX_LOADED_INDEXES` (128) |
+| `mongodb_atlas` | — | Reuses `DREAM_MONGODB_URI` / `DREAM_MONGODB_DATABASE`; override with `DREAM_ATLAS_VECTOR_URI`, `DREAM_ATLAS_VECTOR_DATABASE`. `DREAM_ATLAS_VECTOR_COLLECTION` (`memdream_vectors`), `DREAM_ATLAS_VECTOR_INDEX`, `DREAM_ATLAS_VECTOR_WAIT_SECONDS` (10). Needs Atlas or a local Atlas deployment: plain Community Server has no `$vectorSearch` |
 | `qdrant` | `qdrant` | `DREAM_QDRANT_URL`, `DREAM_QDRANT_API_KEY`, `DREAM_QDRANT_COLLECTION` |
 | `pgvector` | `pgvector` | `DREAM_POSTGRES_DSN`, `DREAM_PGVECTOR_TABLE` |
 | `chroma` | `chroma` | `DREAM_CHROMA_PATH`, or `DREAM_CHROMA_HOST` and `DREAM_CHROMA_PORT`; `DREAM_CHROMA_COLLECTION` |

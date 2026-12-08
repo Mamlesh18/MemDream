@@ -533,6 +533,17 @@ class Settings(BaseSettings):
     qdrant_api_key: str = ""
     qdrant_collection: str = "memdream"
 
+    #: MongoDB Atlas Vector Search. Empty URI and database mean "the ones
+    #: MemDream already uses" (DREAM_MONGODB_URI / DREAM_MONGODB_DATABASE), so
+    #: memories and their vectors share one deployment.
+    atlas_vector_uri: str = ""
+    atlas_vector_database: str = ""
+    atlas_vector_collection: str = "memdream_vectors"
+    atlas_vector_index: str = "memdream_vector_index"
+    #: How long a write waits for the search index to reflect it (seconds).
+    #: 0 trades read-your-writes for write latency.
+    atlas_vector_wait_seconds: float = 10.0
+
     #: postgresql://user:pass@host:5432/db
     #:
     #: Shared by the `postgres` canonical store and the `pgvector` vector store.
