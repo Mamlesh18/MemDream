@@ -106,7 +106,7 @@ from memdream import MemDream
 
 mem = MemDream(
     user_id="user_123",
-    llm="openai:gpt-4o-mini",
+    llm="openai:gpt-6-luna",
     embeddings="openai:text-embedding-3-small",
     instructions="A food-delivery assistant. Remember address, dietary needs and usual orders.",
     database="memory",            # or "mongodb://...", "postgresql://..."
@@ -202,7 +202,7 @@ a shorthand:
 ```python
 mem = MemDream(
     user_id="user_123",
-    llm="openai:gpt-4o-mini",
+    llm="openai:gpt-6-luna",
     embeddings="openai:text-embedding-3-small",
     vector="faiss:./data/faiss",
     database="mongodb://localhost:27017/memdream",
@@ -372,7 +372,7 @@ MemDream(
 | Argument | |
 |---|---|
 | `user_id` … `bot_id` | default [scope](#scope) for every call |
-| `llm` | `"openai:gpt-4o-mini"`, `"azure:gpt-4o"`, `"anthropic:claude-sonnet-4-5"`, … |
+| `llm` | `"openai:gpt-6-luna"`, `"azure:gpt-4o"`, `"anthropic:claude-opus-5-5"`, … |
 | `embeddings` | `"openai:text-embedding-3-small"`, optionally `":dimensions"` |
 | `vector` | `"faiss:./data/faiss"`, `"qdrant:http://localhost:6333"`, `"memory"` |
 | `instructions` | **required**: what is worth remembering in your product, in your own words. Added to the built-in rules for every step. Optional only if `prompts` supplies every step |

@@ -2,14 +2,21 @@
 
     pip install 'memdream[anthropic]'
 
-Claude has no JSON mode, so structured output is obtained differently: the
-assistant turn is **prefilled with an opening brace**. The model can only
-continue from there, which makes prose impossible rather than merely discouraged
-— the same guarantee JSON mode gives elsewhere, achieved through the API's own
-mechanics.
+What current Claude models (Opus 5.5, Sonnet 5.5, Haiku 5.5) require, and
+what MemDream does about it:
 
-The brace is prepended back onto the response before parsing, since the model
-returns only its continuation.
+* **No sampling parameters.** `temperature` returns a 400, so none is sent.
+* **No assistant prefill.** Prefilling the reply with `{` (how older Claude
+  models were held to JSON) returns a 400. The system prompt states the
+  output contract, the reply is parsed leniently, and a reply that fails the
+  schema gets one repair round-trip, as with every other provider.
+* **Thinking is always on**, and thinking tokens count against `max_tokens`,
+  so the ceiling is raised to `THINKING_HEADROOM`. Only tokens generated are
+  billed. `DREAM_LLM__REASONING_EFFORT` (sent as `output_config.effort`) sets
+  how hard it thinks; "low" suits MemDream's short structured decisions.
+* **Refusals** are a stop reason, not an error. They are reported as such,
+  and on models that support it Anthropic's server-side fallback reruns a
+  declined request on another model (`fallbacks="default"`).
 
 Note that Anthropic offers no embeddings API, so this provider serves chat only.
 Pair it with OpenAI, Azure, Gemini or Ollama for embeddings — the two are
@@ -51,11 +58,19 @@ logger = get_logger(__name__)
 
 T = TypeVar("T", bound=BaseModel)
 
-DEFAULT_MODEL = "claude-sonnet-4-5"
+DEFAULT_MODEL = "claude-opus-5-5"
 
-#: Prefilling the assistant turn with this leaves the model no way to begin with
-#: prose. It is Anthropic's documented technique for structured output.
-_JSON_PREFILL = "{"
+#: Output ceiling: current Claude models always think, and thinking counts
+#: against max_tokens.
+THINKING_HEADROOM = 16000
+
+#: Models that accept the server-side refusal fallback. Sending it to any
+#: other model is a 400, so the list is explicit.
+_FALLBACK_MODELS = frozenset({
+    "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5",
+    "claude-fable-5-2", "claude-fable-5-1",
+})
+_FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 
 class AnthropicLLMProvider(LLMProvider):
@@ -87,6 +102,7 @@ class AnthropicLLMProvider(LLMProvider):
             max_retries=0,
         )
         self._model = model
+        self._fallbacks = model in _FALLBACK_MODELS
 
     @property
     def model_name(self) -> str:
@@ -94,22 +110,40 @@ class AnthropicLLMProvider(LLMProvider):
 
     # --- transport ------------------------------------------------------------ #
 
+    def _request(self, system: str, messages: list[dict], max_tokens: int) -> dict:
+        request: dict = {
+            "model": self._model,
+            "system": system,
+            "messages": messages,
+            "max_tokens": max(max_tokens, THINKING_HEADROOM),
+        }
+        if self._settings.reasoning_effort:
+            request["output_config"] = {"effort": self._settings.reasoning_effort}
+        if self._fallbacks:
+            request["betas"] = [_FALLBACK_BETA]
+            request["fallbacks"] = "default"
+        return request
+
     async def _call(
-        self, system: str, messages: list[dict], temperature: float, max_tokens: int
+        self, system: str, messages: list[dict], max_tokens: int
     ) -> tuple[str, dict[str, int]]:
+        request = self._request(system, messages, max_tokens)
         last_error: Exception | None = None
         for attempt in range(self._settings.max_retries):
             started = time.perf_counter()
             try:
-                response = await self._client.messages.create(
-                    model=self._model,
-                    system=system,
-                    messages=messages,
-                    temperature=temperature,
-                    max_tokens=max_tokens,
-                )
+                response = await self._client.beta.messages.create(**request)
             except Exception as exc:  # noqa: BLE001 - normalised below
                 last_error = exc
+                if self._fallbacks and "fallback" in str(exc).lower():
+                    # The account or model does not take the fallback beta:
+                    # carry on without it rather than failing every call.
+                    logger.warning("anthropic_fallbacks_unavailable", model=self._model,
+                                   detail=str(exc)[:200])
+                    self._fallbacks = False
+                    request.pop("betas", None)
+                    request.pop("fallbacks", None)
+                    continue
                 if not is_retryable(exc) or attempt == self._settings.max_retries - 1:
                     break
                 backoff = min(2.0**attempt, 8.0)
@@ -138,13 +172,21 @@ class AnthropicLLMProvider(LLMProvider):
                 )
                 metrics.increment(LLM_TOKENS, float(usage["total_tokens"]), labels)
 
-            if getattr(response, "stop_reason", None) == "max_tokens":
+            stop_reason = getattr(response, "stop_reason", None)
+            if stop_reason == "refusal":
+                details = getattr(response, "stop_details", None)
+                raise LLMResponseError(
+                    "Claude declined this request (stop_reason=refusal).",
+                    details={"provider": "anthropic", "model": self._model,
+                             "category": getattr(details, "category", None)},
+                )
+            if stop_reason == "max_tokens":
                 # Truncated JSON never parses; name the cause rather than letting
                 # it surface as "unterminated object".
                 raise LLMResponseError(
                     "Model output was truncated by max_tokens. "
                     "Raise DREAM_LLM__MAX_OUTPUT_TOKENS.",
-                    details={"max_tokens": max_tokens, "provider": "anthropic"},
+                    details={"max_tokens": request["max_tokens"], "provider": "anthropic"},
                 )
 
             text = "".join(
@@ -170,7 +212,8 @@ class AnthropicLLMProvider(LLMProvider):
         temperature: float | None = None,
         max_tokens: int | None = None,
     ) -> LLMResult[T]:
-        temperature = self._settings.temperature if temperature is None else temperature
+        # `temperature` is accepted for interface compatibility and ignored:
+        # current Claude models reject sampling parameters.
         max_tokens = max_tokens or self._settings.max_output_tokens
 
         system_message = (
@@ -179,18 +222,10 @@ class AnthropicLLMProvider(LLMProvider):
             "Reply with a single JSON object and nothing else — no prose, no code fences.\n"
             f"It must validate against this JSON Schema:\n{schema_hint(response_model)}"
         )
-        messages = [
-            {"role": "user", "content": user},
-            # Prefill: the model continues from the brace, so it cannot open
-            # with an explanation.
-            {"role": "assistant", "content": _JSON_PREFILL},
-        ]
+        messages = [{"role": "user", "content": user}]
 
         started = time.perf_counter()
-        continuation, usage = await self._call(
-            system_message, messages, temperature, max_tokens
-        )
-        content = _JSON_PREFILL + continuation
+        content, usage = await self._call(system_message, messages, max_tokens)
 
         try:
             data = validate_response(extract_json_object(content), response_model)
@@ -212,12 +247,10 @@ class AnthropicLLMProvider(LLMProvider):
             {"role": "user", "content": user},
             {"role": "assistant", "content": content},
             {"role": "user", "content": repair_instruction(response_model, failure)},
-            {"role": "assistant", "content": _JSON_PREFILL},
         ]
-        repaired, repair_usage = await self._call(
-            system_message, repair_messages, 0.0, max_tokens
+        repaired_content, repair_usage = await self._call(
+            system_message, repair_messages, max_tokens
         )
-        repaired_content = _JSON_PREFILL + repaired
 
         for key, value in repair_usage.items():
             usage[key] = usage.get(key, 0) + value

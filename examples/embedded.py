@@ -7,7 +7,7 @@ in-process vector store, and `database="memory"`. No API keys, no containers,
 no cost — so you can watch the decision logic before wiring up a real provider.
 
 To point it at real infrastructure, replace `**OFFLINE` with real choices —
-`llm="openai:gpt-4o-mini"`, `embeddings="openai:text-embedding-3-small"`,
+`llm="openai:gpt-6-luna"`, `embeddings="openai:text-embedding-3-small"`,
 `database="mongodb://localhost:27017/memdream"` — and set `OPENAI_API_KEY`.
 Nothing else in this file changes — which is the point: the difference between
 this demo and production is configuration, not code.

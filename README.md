@@ -92,7 +92,7 @@ mem = MemDream(
     A travel assistant. Remember: home city, seat and meal preferences,
     loyalty programmes. Ignore: payment details, small talk.
     """,
-    llm="openai:gpt-4o-mini",
+    llm="openai:gpt-6-luna",
     embeddings="openai:text-embedding-3-small",
     database="memory",                        # no database needed to try it
 )
@@ -110,7 +110,7 @@ at MongoDB or PostgreSQL and nothing else changes:
 
 ```python
 mem = MemDream(user_id="alice", instructions=INSTRUCTIONS,
-               llm="openai:gpt-4o-mini", embeddings="openai:text-embedding-3-small",
+               llm="openai:gpt-6-luna", embeddings="openai:text-embedding-3-small",
                database="mongodb://localhost:27017/memdream")
 # or database="postgresql://user:pass@localhost/memdream"
 ```
@@ -207,7 +207,7 @@ waiting on it.
 ```python
 from memdream.integrations.langchain import MemDreamMiddleware
 
-agent = create_agent("openai:gpt-4o-mini", middleware=[MemDreamMiddleware(mem)],
+agent = create_agent("openai:gpt-6-luna", middleware=[MemDreamMiddleware(mem)],
                      context_schema=Context)          # Context carries user_id
 ```
 
@@ -297,7 +297,7 @@ Pick each piece in the constructor. API keys always come from the environment.
 ```python
 MemDream(
     user_id="alice",
-    llm="anthropic:claude-sonnet-4-5",          # or "openai:...", "groq:...", "openrouter:...", "ollama:..."
+    llm="anthropic:claude-opus-5-5",          # or "openai:...", "groq:...", "openrouter:...", "ollama:..."
     embeddings="openai:text-embedding-3-small", # or "gemini:...", "mistral:...", "ollama:..."
     database="postgresql://localhost/memdream", # or "mongodb://...", or "memory"
     vector="faiss:./data/faiss",                # the default; or "qdrant:http://...", "memory", ...

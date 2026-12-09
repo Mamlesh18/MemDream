@@ -12,9 +12,9 @@ prompt; after the run it hands the user's message to MemDream to remember.
     from memdream import MemDream
     from memdream.integrations.langchain import MemDreamMiddleware
 
-    mem = MemDream(llm="openai:gpt-4o-mini", embeddings="openai:text-embedding-3-small",
+    mem = MemDream(llm="openai:gpt-6-luna", embeddings="openai:text-embedding-3-small",
                    instructions="A support assistant. Remember the user's plan and devices.")
-    agent = create_agent("openai:gpt-4o-mini", middleware=[MemDreamMiddleware(mem)],
+    agent = create_agent("openai:gpt-6-luna", middleware=[MemDreamMiddleware(mem)],
                          context_schema=Context)
     agent.invoke({"messages": [{"role": "user", "content": "My router is a TP-Link AX55."}]},
                  context=Context(user_id="alice"))

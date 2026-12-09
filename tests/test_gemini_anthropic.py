@@ -10,9 +10,9 @@ on every malformed reply:
                 which the OpenAI-compatible shim does not reliably expose (nor
                 does it always populate token usage, and cost is reported per
                 operation here).
-    anthropic   no JSON mode at all; the assistant turn is prefilled with an
-                opening brace so the model can only continue from inside an
-                object.
+    anthropic   current Claude models reject sampling parameters and assistant
+                prefill, always think, and can refuse; the adapter is built
+                around those rules (see llm/anthropic.py).
 
 So the tests below concentrate on configuration resolution and on those two
 mechanisms. The transport itself — retries, metrics, the repair round-trip — is
@@ -59,9 +59,9 @@ async def test_gemini_is_selectable_for_embeddings_but_anthropic_is_not():
 @pytest.mark.parametrize(
     ("field", "expected"),
     [
-        ("gemini_chat_model", "gemini-2.0-flash"),
+        ("gemini_chat_model", "gemini-3.6-flash"),
         ("gemini_embedding_model", "gemini-embedding-001"),
-        ("anthropic_model", "claude-sonnet-4-5"),
+        ("anthropic_model", "claude-opus-5-5"),
     ],
 )
 async def test_defaults_name_a_real_model(field, expected):
@@ -138,9 +138,9 @@ async def test_gemini_labels_itself_for_metrics_and_audit():
     pytest.importorskip("google.genai")
     from memdream.engine.providers.llm.gemini import GeminiLLMProvider
 
-    provider = GeminiLLMProvider(api_key="k", model="gemini-2.0-flash")
+    provider = GeminiLLMProvider(api_key="k", model="gemini-3.6-flash")
     # Metrics, audit rows and logs all key off this.
-    assert provider.model_name == "gemini:gemini-2.0-flash"
+    assert provider.model_name == "gemini:gemini-3.6-flash"
 
 
 async def test_gemini_embeddings_report_the_configured_width():
@@ -153,12 +153,7 @@ async def test_gemini_embeddings_report_the_configured_width():
     assert provider.model_name == "gemini:gemini-embedding-001"
 
 
-async def test_gemini_asks_for_json_as_a_decoding_constraint(monkeypatch):
-    """The whole reason the native SDK is used instead of the OpenAI shim."""
-    pytest.importorskip("google.genai")
-    from memdream.engine.providers.llm.gemini import GeminiLLMProvider
-
-    provider = GeminiLLMProvider(api_key="k")
+def _capture_gemini_config(monkeypatch, provider) -> dict:
     captured: dict = {}
 
     async def fake_generate(*, model, contents, config):
@@ -166,12 +161,57 @@ async def test_gemini_asks_for_json_as_a_decoding_constraint(monkeypatch):
         raise RuntimeError("stop here - only the request is under test")
 
     monkeypatch.setattr(provider._client.aio.models, "generate_content", fake_generate)
+    return captured
+
+
+async def test_gemini_asks_for_json_as_a_decoding_constraint(monkeypatch):
+    """The whole reason the native SDK is used instead of the OpenAI shim."""
+    pytest.importorskip("google.genai")
+    from memdream.engine.providers.llm.gemini import GeminiLLMProvider
+
+    provider = GeminiLLMProvider(api_key="k")
+    captured = _capture_gemini_config(monkeypatch, provider)
 
     with pytest.raises(ProviderError):
-        await provider._call("system", "user", 0.1, 100)
+        await provider._call("system", "user", 100)
 
     assert captured["config"].response_mime_type == "application/json"
     assert captured["config"].system_instruction == "system"
+
+
+async def test_gemini_3_gets_no_temperature_and_room_to_think(monkeypatch):
+    """Gemini 3 ignores temperature (later models reject it) and bills
+    thinking as output, so a small ceiling would cut the answer off."""
+    pytest.importorskip("google.genai")
+    from memdream.engine.providers.llm.gemini import THINKING_HEADROOM, GeminiLLMProvider
+
+    provider = GeminiLLMProvider(api_key="k")
+    captured = _capture_gemini_config(monkeypatch, provider)
+
+    with pytest.raises(ProviderError):
+        await provider._call("system", "user", 100)
+
+    assert captured["config"].temperature is None
+    assert captured["config"].max_output_tokens == THINKING_HEADROOM
+    assert captured["config"].thinking_config is None  # the model's own default
+
+
+async def test_gemini_reasoning_effort_becomes_thinking_level(monkeypatch):
+    pytest.importorskip("google.genai")
+    from google.genai import types
+
+    if "thinking_level" not in types.ThinkingConfig.model_fields:
+        pytest.skip("google-genai < 3.0 has no thinking_level")
+    from memdream.engine.core.config import LLMSettings
+    from memdream.engine.providers.llm.gemini import GeminiLLMProvider
+
+    provider = GeminiLLMProvider(api_key="k", settings=LLMSettings(reasoning_effort="low"))
+    captured = _capture_gemini_config(monkeypatch, provider)
+
+    with pytest.raises(ProviderError):
+        await provider._call("system", "user", 100)
+
+    assert str(captured["config"].thinking_config.thinking_level).endswith("LOW")
 
 
 async def test_gemini_embeddings_are_normalised(monkeypatch):
@@ -212,6 +252,7 @@ async def test_gemini_says_when_it_returned_nothing(monkeypatch):
     class _Blocked:
         text = ""
         usage_metadata = None
+        candidates = []
         prompt_feedback = "BLOCKED_SAFETY"
 
     async def fake_generate(*, model, contents, config):
@@ -220,7 +261,31 @@ async def test_gemini_says_when_it_returned_nothing(monkeypatch):
     monkeypatch.setattr(provider._client.aio.models, "generate_content", fake_generate)
 
     with pytest.raises(LLMResponseError, match="BLOCKED_SAFETY"):
-        await provider._call("system", "user", 0.1, 100)
+        await provider._call("system", "user", 100)
+
+
+async def test_gemini_names_truncation(monkeypatch):
+    pytest.importorskip("google.genai")
+    from memdream.engine.core.exceptions import LLMResponseError
+    from memdream.engine.providers.llm.gemini import GeminiLLMProvider
+
+    provider = GeminiLLMProvider(api_key="k")
+
+    class _Candidate:
+        finish_reason = "FinishReason.MAX_TOKENS"
+
+    class _Truncated:
+        text = '{"decision": "AD'
+        usage_metadata = None
+        candidates = [_Candidate()]
+
+    async def fake_generate(*, model, contents, config):
+        return _Truncated()
+
+    monkeypatch.setattr(provider._client.aio.models, "generate_content", fake_generate)
+
+    with pytest.raises(LLMResponseError, match="truncated"):
+        await provider._call("system", "user", 100)
 
 
 # --------------------------------------------------------------------------- #
@@ -228,132 +293,152 @@ async def test_gemini_says_when_it_returned_nothing(monkeypatch):
 # --------------------------------------------------------------------------- #
 
 
+class _Usage:
+    input_tokens = 10
+    output_tokens = 5
+
+
+def _claude_response(text: str = "", *, stop_reason: str = "end_turn", thinking: bool = True):
+    blocks = []
+    if thinking:
+        # Current models always think; the thinking block comes first and
+        # carries no answer text.
+        blocks.append(type("_Thinking", (), {"type": "thinking", "thinking": ""})())
+    if text:
+        blocks.append(type("_Text", (), {"type": "text", "text": text})())
+    return type("_Response", (), {"content": blocks, "usage": _Usage(),
+                                   "stop_reason": stop_reason, "stop_details": None})()
+
+
+def _claude(monkeypatch, replies, **kwargs):
+    pytest.importorskip("anthropic")
+    from memdream.engine.providers.llm.anthropic import AnthropicLLMProvider
+
+    provider = AnthropicLLMProvider(api_key="k", **kwargs)
+    calls: list[dict] = []
+    replies = list(replies)
+
+    async def fake_create(**request):
+        calls.append(request)
+        reply = replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+    # Patched on the client, so no request can reach the network.
+    monkeypatch.setattr(provider._client.beta.messages, "create", fake_create)
+    return provider, calls
+
+
+def _decision_model():
+    from pydantic import BaseModel
+
+    class Decision(BaseModel):
+        decision: str
+
+    return Decision
+
+
 async def test_anthropic_labels_itself_for_metrics_and_audit():
     pytest.importorskip("anthropic")
     from memdream.engine.providers.llm.anthropic import AnthropicLLMProvider
 
-    provider = AnthropicLLMProvider(api_key="k", model="claude-sonnet-4-5")
-    assert provider.model_name == "anthropic:claude-sonnet-4-5"
+    provider = AnthropicLLMProvider(api_key="k", model="claude-sonnet-5-5")
+    assert provider.model_name == "anthropic:claude-sonnet-5-5"
     await provider.close()
 
 
-async def test_anthropic_prefills_the_assistant_turn_with_a_brace(monkeypatch):
-    """Claude has no JSON mode. Prefilling the assistant turn with an opening
-    brace leaves it no way to begin with prose — the same guarantee by a
-    different mechanism, and the reason this provider is not just another
-    OpenAI-compatible preset."""
-    pytest.importorskip("anthropic")
-    from pydantic import BaseModel
+async def test_anthropic_request_follows_the_current_api(monkeypatch):
+    """Current Claude models return a 400 for temperature and for an assistant
+    prefill, and always think, so thinking needs room within max_tokens."""
+    from memdream.engine.providers.llm.anthropic import THINKING_HEADROOM
 
-    from memdream.engine.providers.llm.anthropic import AnthropicLLMProvider
-
-    class Decision(BaseModel):
-        decision: str
-
-    provider = AnthropicLLMProvider(api_key="k")
-    captured: dict = {}
-
-    class _Usage:
-        input_tokens = 10
-        output_tokens = 5
-
-    class _Block:
-        type = "text"
-        # Note the missing opening brace: the model continues from the prefill.
-        text = '"decision": "NOOP"}'
-
-    class _Response:
-        content = [_Block()]
-        usage = _Usage()
-        stop_reason = "end_turn"
-
-    async def fake_create(**kwargs):
-        captured.update(kwargs)
-        return _Response()
-
-    monkeypatch.setattr(provider._client.messages, "create", fake_create)
+    provider, calls = _claude(monkeypatch, [_claude_response('{"decision": "NOOP"}')])
 
     result = await provider.generate_json(
-        system="decide", user="I like biryani.", response_model=Decision
+        system="decide", user="I like biryani.", response_model=_decision_model()
     )
 
-    assert captured["messages"][-1] == {"role": "assistant", "content": "{"}
-    # The brace is put back before parsing, so the half-object still validates.
+    (request,) = calls
+    assert "temperature" not in request
+    assert request["messages"] == [{"role": "user", "content": "I like biryani."}]
+    assert request["max_tokens"] == THINKING_HEADROOM
+    assert "output_config" not in request  # the model's own effort default
+    assert "JSON" in request["system"]
+    # Thinking blocks are skipped; only the text answer is parsed.
     assert result.data.decision == "NOOP"
-    assert result.repaired is False
-    assert result.usage["prompt_tokens"] == 10
     assert result.usage["total_tokens"] == 15
     await provider.close()
 
 
+async def test_anthropic_uses_server_side_fallback_where_supported(monkeypatch):
+    opus, opus_calls = _claude(monkeypatch, [_claude_response('{"decision": "ADD"}')],
+                               model="claude-opus-5-5")
+    await opus.generate_json(system="s", user="u", response_model=_decision_model())
+    assert opus_calls[0]["fallbacks"] == "default"
+    assert opus_calls[0]["betas"] == ["server-side-fallback-2026-07-01"]
+
+    haiku, haiku_calls = _claude(monkeypatch, [_claude_response('{"decision": "ADD"}')],
+                                 model="claude-haiku-5-5")
+    await haiku.generate_json(system="s", user="u", response_model=_decision_model())
+    assert "fallbacks" not in haiku_calls[0]
+    assert "betas" not in haiku_calls[0]
+
+
+async def test_anthropic_drops_the_fallback_if_the_account_cannot_use_it(monkeypatch):
+    rejected = RuntimeError("400 invalid_request_error: fallbacks is not available")
+    provider, calls = _claude(monkeypatch, [rejected, _claude_response('{"decision": "ADD"}')])
+
+    result = await provider.generate_json(system="s", user="u", response_model=_decision_model())
+
+    assert result.data.decision == "ADD"
+    assert "fallbacks" in calls[0] and "fallbacks" not in calls[1]
+
+
+async def test_anthropic_reasoning_effort_is_sent_as_output_config(monkeypatch):
+    from memdream.engine.core.config import LLMSettings
+
+    provider, calls = _claude(monkeypatch, [_claude_response('{"decision": "ADD"}')],
+                              settings=LLMSettings(reasoning_effort="low"))
+    await provider.generate_json(system="s", user="u", response_model=_decision_model())
+
+    assert calls[0]["output_config"] == {"effort": "low"}
+
+
 async def test_anthropic_repairs_a_response_that_fails_validation(monkeypatch):
-    """One repair round-trip, with the validation error fed back — and the
-    tokens from both calls counted, since cost is reported per operation."""
-    pytest.importorskip("anthropic")
-    from pydantic import BaseModel
-
-    from memdream.engine.providers.llm.anthropic import AnthropicLLMProvider
-
-    class Decision(BaseModel):
-        decision: str
-
-    provider = AnthropicLLMProvider(api_key="k")
-    calls: list[dict] = []
-
-    class _Usage:
-        input_tokens = 10
-        output_tokens = 5
-
-    def _response(text: str):
-        block = type("_Block", (), {"type": "text", "text": text})()
-        return type(
-            "_Response",
-            (),
-            {"content": [block], "usage": _Usage(), "stop_reason": "end_turn"},
-        )()
-
-    async def fake_create(**kwargs):
-        calls.append(kwargs)
-        if len(calls) == 1:
-            return _response('"wrong_field": 1}')
-        return _response('"decision": "ADD"}')
-
-    monkeypatch.setattr(provider._client.messages, "create", fake_create)
+    """One repair round-trip, with the validation error fed back, ending on a
+    user turn (prefill is a 400), and the tokens from both calls counted."""
+    provider, calls = _claude(monkeypatch, [_claude_response('{"wrong_field": 1}'),
+                                            _claude_response('{"decision": "ADD"}')])
 
     result = await provider.generate_json(
-        system="decide", user="I like biryani.", response_model=Decision
+        system="decide", user="I like biryani.", response_model=_decision_model()
     )
 
     assert result.repaired is True
     assert result.data.decision == "ADD"
-    # The failed attempt is still billed, so it is still counted.
     assert result.usage["total_tokens"] == 30
-    # The repair turn is prefilled too, otherwise the model could apologise
-    # in prose instead of correcting the object.
-    assert calls[1]["messages"][-1] == {"role": "assistant", "content": "{"}
+    assert [m["role"] for m in calls[1]["messages"]] == ["user", "assistant", "user"]
     await provider.close()
+
+
+async def test_anthropic_names_a_refusal(monkeypatch):
+    from memdream.engine.core.exceptions import LLMResponseError
+
+    provider, _ = _claude(monkeypatch, [_claude_response(stop_reason="refusal")])
+
+    with pytest.raises(LLMResponseError, match="refusal"):
+        await provider._call("system", [{"role": "user", "content": "hi"}], 100)
 
 
 async def test_anthropic_names_truncation_rather_than_letting_json_fail(monkeypatch):
     """max_tokens truncation produces unterminated JSON. Naming the cause is
     actionable; a parse error at character 811 is not."""
-    pytest.importorskip("anthropic")
     from memdream.engine.core.exceptions import LLMResponseError
-    from memdream.engine.providers.llm.anthropic import AnthropicLLMProvider
 
-    provider = AnthropicLLMProvider(api_key="k")
-
-    class _Truncated:
-        content = []
-        usage = None
-        stop_reason = "max_tokens"
-
-    async def fake_create(**kwargs):
-        return _Truncated()
-
-    monkeypatch.setattr(provider._client.messages, "create", fake_create)
+    provider, _ = _claude(monkeypatch, [_claude_response(stop_reason="max_tokens")])
 
     with pytest.raises(LLMResponseError, match="MAX_OUTPUT_TOKENS"):
-        await provider._call("system", [{"role": "user", "content": "hi"}], 0.1, 100)
+        await provider._call("system", [{"role": "user", "content": "hi"}], 100)
 
     await provider.close()

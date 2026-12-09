@@ -378,8 +378,17 @@ class MemoryPolicySettings(BaseModel):
 
 
 class LLMSettings(BaseModel):
+    #: Ignored by models that fix their own sampling (Claude, Gemini 3,
+    #: OpenAI's reasoning models); MemDream stops sending it to them.
     temperature: float = 0.1
     max_output_tokens: int = 1200
+    #: How hard a thinking model thinks: "low", "medium", "high" (and
+    #: "minimal", "none", "xhigh", "max" where the model has them). Empty
+    #: leaves the model's own default. Lower is cheaper and faster; MemDream's
+    #: calls are short structured decisions, so "low" is usually enough.
+    #: Sent as reasoning_effort (OpenAI-style), output_config.effort (Claude),
+    #: thinking_level (Gemini).
+    reasoning_effort: str = ""
     timeout_seconds: float = 60.0
     max_retries: int = 3
 
@@ -715,7 +724,7 @@ class Settings(BaseSettings):
             "gemini_api_key", "DREAM_GEMINI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"
         ),
     )
-    gemini_chat_model: str = "gemini-2.0-flash"
+    gemini_chat_model: str = "gemini-3.6-flash"
     gemini_embedding_model: str = "gemini-embedding-001"
     #: Matryoshka output width. 768 rather than the maximum because a memory
     #: layer runs a similarity search on every write, and the accuracy cost at
@@ -741,7 +750,7 @@ class Settings(BaseSettings):
             "anthropic_api_key", "DREAM_ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY"
         ),
     )
-    anthropic_model: str = "claude-sonnet-4-5"
+    anthropic_model: str = "claude-opus-5-5"
 
     #: Record which memories each search returned, so consolidation can later
     #: tell what is still earning its place from what nothing has needed in

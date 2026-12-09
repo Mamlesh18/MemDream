@@ -188,6 +188,7 @@ embeddings.
 | `DREAM_LLM_PROVIDER` | any chat provider in [Providers](providers.md) |
 | `DREAM_EMBEDDING_PROVIDER` | any embedding provider in [Providers](providers.md) |
 | `DREAM_LLM_API_KEY`, `DREAM_EMBEDDING_API_KEY` | optional: a key for whichever provider is chosen. Otherwise each reads its own variable (`TOGETHER_API_KEY`, …) |
+| `DREAM_LLM__REASONING_EFFORT` | optional, for thinking models (Claude, Gemini 3, GPT-6, gpt-oss): `low`, `medium`, `high`, … Empty keeps the model's default. `low` is cheaper and faster, and usually enough for MemDream's short structured decisions. |
 
 `fake` is a deterministic offline provider for tests and demos.
 
@@ -230,7 +231,7 @@ DREAM_OPENAI_CHAT_MODEL=mistral-7b
 DREAM_LLM_PROVIDER=gemini
 DREAM_EMBEDDING_PROVIDER=gemini
 GOOGLE_API_KEY=...                  # or GEMINI_API_KEY, or DREAM_GEMINI_API_KEY
-DREAM_GEMINI_CHAT_MODEL=gemini-2.0-flash
+DREAM_GEMINI_CHAT_MODEL=gemini-3.6-flash
 DREAM_GEMINI_EMBEDDING_MODEL=gemini-embedding-001
 DREAM_GEMINI_EMBEDDING_DIMENSIONS=768
 ```
@@ -241,7 +242,7 @@ DREAM_GEMINI_EMBEDDING_DIMENSIONS=768
 DREAM_LLM_PROVIDER=anthropic
 DREAM_EMBEDDING_PROVIDER=openai
 ANTHROPIC_API_KEY=sk-ant-...        # or DREAM_ANTHROPIC_API_KEY
-DREAM_ANTHROPIC_MODEL=claude-sonnet-4-5
+DREAM_ANTHROPIC_MODEL=claude-opus-5-5
 OPENAI_API_KEY=sk-...
 ```
 
