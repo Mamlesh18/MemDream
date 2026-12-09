@@ -46,6 +46,9 @@ class Chat:
     #: The service fixes temperature itself and rejects any other value (Kimi
     #: K3), so MemDream must not send one.
     fixed_sampling: bool = False
+    #: The request field for the output limit. OpenAI's reasoning models
+    #: reject "max_tokens"; others are negotiated at runtime if they do too.
+    token_param: str = "max_tokens"
 
 
 @dataclass(frozen=True)
@@ -82,7 +85,9 @@ PROVIDERS: tuple[Provider, ...] = (
         adapter="openai",
         base_url="https://api.openai.com/v1",
         key_env="OPENAI_API_KEY",
-        chat=Chat("gpt-4o-mini"),
+        # gpt-4o-mini shuts down 2027-01-14; OpenAI names gpt-6-luna as its
+        # replacement (cheaper: $0.10/$0.50 per 1M tokens).
+        chat=Chat("gpt-6-luna", token_param="max_completion_tokens"),
         embeddings=Embeddings("text-embedding-3-small", 1536, send_dimensions=True),
         website="https://platform.openai.com",
         verified=True,
@@ -103,17 +108,19 @@ PROVIDERS: tuple[Provider, ...] = (
         label="Anthropic",
         adapter="anthropic",
         key_env="ANTHROPIC_API_KEY",
-        chat=Chat("claude-sonnet-4-5"),
+        chat=Chat("claude-opus-5-5"),
         extra="anthropic",
         website="https://console.anthropic.com",
-        note="Chat only: pair with another provider for embeddings.",
+        note="Chat only: pair with another provider for embeddings. "
+        "`claude-sonnet-5-5` or `claude-haiku-5-5` for lower cost.",
     ),
     Provider(
         name="gemini",
         label="Google Gemini",
         adapter="gemini",
         key_env="GEMINI_API_KEY",
-        chat=Chat("gemini-2.0-flash"),
+        # gemini-2.0-flash was shut down 2026-06-01.
+        chat=Chat("gemini-3.6-flash"),
         embeddings=Embeddings("gemini-embedding-001", 768),
         extra="gemini",
         website="https://aistudio.google.com",
@@ -166,7 +173,7 @@ PROVIDERS: tuple[Provider, ...] = (
         adapter="openai",
         base_url="https://openrouter.ai/api/v1",
         key_env="OPENROUTER_API_KEY",
-        chat=Chat("openai/gpt-4o-mini"),
+        chat=Chat("openai/gpt-6-luna"),
         website="https://openrouter.ai",
         note="One key for hundreds of models: name any as `openrouter:<vendor>/<model>`.",
     ),
@@ -185,9 +192,9 @@ PROVIDERS: tuple[Provider, ...] = (
         adapter="openai",
         base_url="https://api.deepseek.com",
         key_env="DEEPSEEK_API_KEY",
-        chat=Chat(""),
+        chat=Chat("deepseek-flash"),
         website="https://api-docs.deepseek.com",
-        note="Name a current model: `deepseek:<model>` (models were renamed in 2026).",
+        note="`deepseek-v4-pro` for the larger model.",
     ),
     Provider(
         name="mistral",
@@ -216,9 +223,9 @@ PROVIDERS: tuple[Provider, ...] = (
         adapter="openai",
         base_url="https://api.x.ai/v1",
         key_env="XAI_API_KEY",
-        chat=Chat(""),
+        chat=Chat("grok-4.3"),
         website="https://console.x.ai",
-        note="Name a model: `xai:<model>`. GET /v1/models lists yours.",
+        note="`grok-4.7` for the most capable model.",
     ),
     Provider(
         name="cerebras",
@@ -296,7 +303,7 @@ PROVIDERS: tuple[Provider, ...] = (
         embeddings=Embeddings("", 0),
         website="https://docs.litellm.ai/docs/providers",
         note="Name the model as LiteLLM does: `litellm:bedrock/<model-id>`, "
-        "`litellm:vertex_ai/gemini-2.5-flash`, `litellm:cohere/<model>`. Credentials are "
+        "`litellm:vertex_ai/gemini-3.6-flash`, `litellm:cohere/<model>`. Credentials are "
         "read by LiteLLM from each service's usual variables (AWS_*, COHERE_API_KEY, ...). "
         "Embeddings also need their width: `litellm:<model>:<dimensions>`.",
     ),

@@ -44,7 +44,7 @@ def render() -> str:
         "",
         "```python",
         "MemDream(",
-        '    llm="openrouter:openai/gpt-4o-mini",         # provider:model',
+        '    llm="openrouter:openai/gpt-6-luna",         # provider:model',
         '    embeddings="openai:text-embedding-3-small",  # provider:model[:dimensions]',
         '    vector="qdrant:http://localhost:6333",        # provider[:target]',
         "    instructions=...,",

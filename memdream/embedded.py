@@ -130,7 +130,7 @@ class AsyncMemDream:
 
         Configuration comes from the environment unless you say otherwise:
 
-            llm         "openai:gpt-4o-mini", "azure:gpt-4o", "anthropic:claude-sonnet-4-5"
+            llm         "openai:gpt-6-luna", "azure:gpt-4o", "anthropic:claude-opus-5-5"
             embeddings  "openai:text-embedding-3-small", optionally ":dimensions"
             vector      "faiss:./data/faiss", "qdrant:http://localhost:6333", "memory"
             prompts     replace the built-in rules for a step: {"extraction": "..."},
@@ -269,7 +269,7 @@ class AsyncMemDream:
         from memdream.engine.core.config import Settings, get_settings
         from memdream.engine.core.shorthand import expand
 
-        # `llm="openai:gpt-4o-mini"` and friends become the settings fields that
+        # `llm="openai:gpt-6-luna"` and friends become the settings fields that
         # provider actually reads; everything else passes through untouched.
         overrides = expand(self._overrides)
         settings = self._settings

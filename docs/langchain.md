@@ -22,7 +22,7 @@ from memdream import MemDream
 from memdream.integrations.langchain import MemDreamMiddleware
 
 mem = MemDream(
-    llm="openai:gpt-4o-mini",
+    llm="openai:gpt-6-luna",
     embeddings="openai:text-embedding-3-small",
     instructions="A travel assistant. Remember home city, dietary needs and seat preferences.",
 )
@@ -32,7 +32,7 @@ class Context:
     user_id: str
 
 agent = create_agent(
-    "openai:gpt-4o-mini",
+    "openai:gpt-6-luna",
     system_prompt="You are a travel assistant.",
     middleware=[MemDreamMiddleware(mem)],
     context_schema=Context,
@@ -76,7 +76,7 @@ Remembering happens after the answer has been produced, so it doesn't delay a st
 ```python
 from memdream.integrations.langchain import memdream_tools
 
-agent = create_agent("openai:gpt-4o-mini", tools=memdream_tools(mem), context_schema=Context)
+agent = create_agent("openai:gpt-6-luna", tools=memdream_tools(mem), context_schema=Context)
 ```
 
 `save_memory(content)` returns a short result the model can act on:

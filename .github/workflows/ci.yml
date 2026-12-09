@@ -37,8 +37,9 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - run: python -m pip install --upgrade pip
-      # LangChain is installed so its integration tests run on every version.
-      - run: pip install -e ".[dev,langchain]"
+      # The optional SDKs whose adapters have offline tests: without them those
+      # tests skip, which is how a broken Claude adapter once went unnoticed.
+      - run: pip install -e ".[dev,langchain,anthropic,gemini]"
       - run: pytest -q
       - name: Offline examples
         run: |

@@ -8,7 +8,7 @@ tedious in code.
 So the SDK accepts a shorthand instead:
 
     MemDream(
-        llm="openai:gpt-4o-mini",
+        llm="openai:gpt-6-luna",
         embeddings="openai:text-embedding-3-small",
         vector="faiss:./data/faiss",
         database="mongodb://localhost:27017/memdream",
@@ -97,7 +97,7 @@ def expand(overrides: dict[str, Any]) -> dict[str, Any]:
     """Turn shorthand keywords into settings fields.
 
     Keywords this module does not own are passed through untouched, so
-    `MemDream(llm="openai:gpt-4o-mini", log_level="DEBUG")` works.
+    `MemDream(llm="openai:gpt-6-luna", log_level="DEBUG")` works.
     """
     resolved = {key: value for key, value in overrides.items() if key not in SHORTHAND_KEYS}
 
