@@ -24,7 +24,9 @@ pip install memdream==0.3.0
   `anthropic>=2.18`.
 - **Gemini works again.** The default `gemini-2.0-flash` was shut down on
   2026-06-01. Gemini 3 ignores `temperature`, so none is sent, and thinking
-  gets room. Requires `google-genai>=3.0`.
+  gets room. `DREAM_LLM__REASONING_EFFORT` (as `thinking_level`)
+  needs `google-genai>=3`, which needs Python 3.11+; older SDKs still work
+  without it.
 - **OpenAI-style providers adapt to reasoning models.** A model that rejects
   `temperature`, wants `max_completion_tokens` or rejects `reasoning_effort`
   has that parameter dropped or renamed on the first rejection. This doesn't

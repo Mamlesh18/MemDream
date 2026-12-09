@@ -109,7 +109,11 @@ class GeminiLLMProvider(LLMProvider):
             "response_mime_type": "application/json",
         }
         effort = self._settings.reasoning_effort.lower()
-        if effort in _THINKING_LEVELS:
+        if effort and "thinking_level" not in types.ThinkingConfig.model_fields:
+            # google-genai < 3 (the newest available on Python 3.10).
+            logger.warning("gemini_reasoning_effort_needs_newer_sdk", value=effort,
+                           hint="pip install 'google-genai>=3' (Python 3.11+)")
+        elif effort in _THINKING_LEVELS:
             options["thinking_config"] = types.ThinkingConfig(thinking_level=effort.upper())
         elif effort:
             logger.warning("gemini_reasoning_effort_ignored", value=effort,

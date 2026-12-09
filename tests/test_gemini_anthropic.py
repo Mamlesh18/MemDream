@@ -201,7 +201,7 @@ async def test_gemini_reasoning_effort_becomes_thinking_level(monkeypatch):
     from google.genai import types
 
     if "thinking_level" not in types.ThinkingConfig.model_fields:
-        pytest.skip("google-genai < 3.0 (memdream[gemini] requires 3.0+)")
+        pytest.skip("google-genai < 3.0 has no thinking_level")
     from memdream.engine.core.config import LLMSettings
     from memdream.engine.providers.llm.gemini import GeminiLLMProvider
 
