@@ -310,6 +310,17 @@ PROVIDERS: tuple[Provider, ...] = (
         note="Bring your own: set DREAM_OPENAI_BASE_URL and a model. "
         "OPENAI_API_KEY or DREAM_LLM_API_KEY is sent if set.",
     ),
+  
+    Provider(
+        name="qwen",
+        label="Alibaba Cloud Model Studio (Qwen)",
+        adapter="openai",
+        base_url="https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+        key_env="DASHSCOPE_API_KEY",
+        chat=Chat("qwen-plus"),
+        website="https://www.alibabacloud.com/help/en/model-studio/",
+        note="Qwen models via Alibaba Cloud Model Studio.",
+    ),
     Provider(
         name="fake",
         label="Offline fake",
