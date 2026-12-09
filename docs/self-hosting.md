@@ -84,7 +84,7 @@ uvicorn memdream.engine.main:app --host 0.0.0.0 --port 8000
 ```
 
 Optional extras: `gemini`, `anthropic`, `postgres`, `qdrant`, `pgvector`,
-`chroma`, `pinecone`, `milvus`, `azure-search`, `otel`.
+`chroma`, `pinecone`, `milvus`, `azure-search`, `weaviate`, `otel`.
 
 ---
 
@@ -265,6 +265,7 @@ memory's embedding and can always be rebuilt from it.
 | `pinecone` | `pinecone` | `DREAM_PINECONE_API_KEY` and index settings — see `memdream/engine/core/config.py` |
 | `milvus` | `milvus` | see `memdream/engine/core/config.py` |
 | `azure_search` | `azure-search` | `DREAM_AZURE_SEARCH_API_KEY` and endpoint settings — see `memdream/engine/core/config.py` |
+| `weaviate` | `weaviate` | `DREAM_WEAVIATE_URL`, `DREAM_WEAVIATE_GRPC_PORT`, `DREAM_WEAVIATE_API_KEY`, `DREAM_WEAVIATE_CLASS_NAME`, `DREAM_WEAVIATE_USE_MULTI_TENANCY` |
 | `memory` | — | in-process and not persisted. Tests and demos only |
 
 FAISS is a library, not a server: its index is files on local disk, so it suits a
@@ -374,8 +375,8 @@ the LLM, which costs an async server almost nothing.
 When you need more than one API replica:
 
 1. **Use a vector store that runs as a service** — Qdrant, pgvector, Pinecone,
-   Milvus, Chroma in client/server mode, or Azure AI Search. FAISS files on one
-   machine's disk cannot be shared safely across replicas.
+   Milvus, Weaviate, Chroma in client/server mode, or Azure AI Search. FAISS
+   files on one machine's disk cannot be shared safely across replicas.
 2. **Set `DREAM_QUEUE_PROVIDER=database`** and run one or more synthesis workers,
    so all replicas share one synthesis queue. Workers claim jobs atomically; two
    cannot take the same one.

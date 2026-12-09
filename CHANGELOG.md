@@ -46,6 +46,13 @@ pip install memdream==0.3.0
   processes' writes (`DREAM_LANCEDB_READ_CONSISTENCY_SECONDS`). Runs in the
   conformance suite on every CI run.
 
+- Weaviate as a vector store: `DREAM_VECTOR_PROVIDER=weaviate`, or
+  `vector="weaviate:http://localhost:8080"` in the SDK
+  (`pip install "memdream[weaviate]"`). Uses Weaviate multi-tenancy for
+  isolation by default, with a `scope_key` filter as the fallback when
+  `DREAM_WEAVIATE_USE_MULTI_TENANCY=false`. Runs the conformance suite in both
+  modes on every CI run ([#3](https://github.com/Mamlesh18/MemDream/issues/3)).
+
 ## [0.3.0] - 2026-12-08
 
 Cloud platforms through LiteLLM (Bedrock, Vertex AI, Cohere, Voyage and 100+

@@ -85,6 +85,48 @@ async def _qdrant_store() -> AsyncIterator[VectorStore]:
     await store.close()
 
 
+def _weaviate_config() -> tuple[str, int, str | None]:
+    pytest.importorskip("weaviate", reason="weaviate-client not installed")
+    url = os.environ.get("DREAM_TEST_WEAVIATE_URL")
+    if not url:
+        pytest.skip("set DREAM_TEST_WEAVIATE_URL to run the Weaviate conformance suite")
+    grpc_port = int(os.environ.get("DREAM_TEST_WEAVIATE_GRPC_PORT", "50051"))
+    api_key = os.environ.get("DREAM_TEST_WEAVIATE_API_KEY") or None
+    return url, grpc_port, api_key
+
+
+async def _weaviate_store() -> AsyncIterator[VectorStore]:
+    url, grpc_port, api_key = _weaviate_config()
+    from memdream.engine.providers.vector_store.weaviate_store import WeaviateVectorStore
+
+    store = WeaviateVectorStore(
+        url=url,
+        api_key=api_key,
+        class_name="MemdreamConformanceTenant",
+        dimensions=DIM,
+        grpc_port=grpc_port,
+        use_multi_tenancy=True,
+    )
+    yield store
+    await store.close()
+
+
+async def _weaviate_filter_store() -> AsyncIterator[VectorStore]:
+    url, grpc_port, api_key = _weaviate_config()
+    from memdream.engine.providers.vector_store.weaviate_store import WeaviateVectorStore
+
+    store = WeaviateVectorStore(
+        url=url,
+        api_key=api_key,
+        class_name="MemdreamConformanceFilter",
+        dimensions=DIM,
+        grpc_port=grpc_port,
+        use_multi_tenancy=False,
+    )
+    yield store
+    await store.close()
+
+
 async def _pgvector_store() -> AsyncIterator[VectorStore]:
     pytest.importorskip("asyncpg", reason="asyncpg not installed")
     dsn = os.environ.get("DREAM_TEST_POSTGRES_DSN")
@@ -170,6 +212,8 @@ STORES = {
     "memory": _memory_store,
     "faiss": _faiss_store,
     "qdrant": _qdrant_store,
+    "weaviate": _weaviate_store,
+    "weaviate_filter": _weaviate_filter_store,
     "pgvector": _pgvector_store,
     "chroma": _chroma_store,
     "pinecone": _pinecone_store,
