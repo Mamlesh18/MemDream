@@ -81,6 +81,7 @@ Chat only, no embeddings: Anthropic, Fireworks AI, OpenRouter, Groq, DeepSeek, M
 | FAISS | `faiss:<faiss_path>` | included | one index file per scope |
 | In-memory | `memory` | included | one partition per scope; gone when the process exits |
 | Qdrant | `qdrant:<qdrant_url>` | `pip install "memdream[qdrant]"` | indexed scope payload filter |
+| Weaviate | `weaviate:<weaviate_url>` | `pip install "memdream[weaviate]"` | one tenant per scope (multi-tenancy), or an indexed scope_key filter |
 | LanceDB | `lancedb:<lancedb_uri>` | `pip install "memdream[lancedb]"` | scope_key pre-filter; scope-prefixed row ids |
 | MongoDB Atlas Vector Search | `mongodb_atlas:<atlas_vector_uri>` | included | scope_key pre-filter in the index; scope-prefixed ids |
 | pgvector | `pgvector:<postgres_dsn>` | `pip install "memdream[pgvector]"` | scope in the primary key, filtered first |

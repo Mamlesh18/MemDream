@@ -146,7 +146,7 @@ class WeaviateVectorStore(VectorStore):
     def _ensure_schema_sync(self) -> None:
         """Blocking. Always called via `asyncio.to_thread`."""
         import weaviate.classes as wvc
-        from weaviate.classes.config import DataType, Property
+        from weaviate.classes.config import DataType, Property, Tokenization
 
         client = self._connect_sync()
         if client.collections.exists(self._class_name):
@@ -158,30 +158,35 @@ class WeaviateVectorStore(VectorStore):
                 data_type=DataType.TEXT,
                 index_filterable=True,
                 index_searchable=False,
+                tokenization=Tokenization.FIELD,
             ),
             Property(
                 name="scope_key",
                 data_type=DataType.TEXT,
                 index_filterable=True,
                 index_searchable=False,
+                tokenization=Tokenization.FIELD,
             ),
             Property(
                 name="client_id",
                 data_type=DataType.TEXT,
                 index_filterable=True,
                 index_searchable=False,
+                tokenization=Tokenization.FIELD,
             ),
             Property(
                 name="agent_id",
                 data_type=DataType.TEXT,
                 index_filterable=True,
                 index_searchable=False,
+                tokenization=Tokenization.FIELD,
             ),
             Property(
                 name="user_id",
                 data_type=DataType.TEXT,
                 index_filterable=True,
                 index_searchable=False,
+                tokenization=Tokenization.FIELD,
             ),
         ]
 
@@ -454,7 +459,10 @@ class WeaviateVectorStore(VectorStore):
 
     async def health_check(self) -> bool:
         def _check() -> bool:
-            return self._client is not None and bool(self._client.is_connected())
+            # The client connects lazily, so connect here rather than reporting
+            # a fresh process unhealthy until its first read or write.
+            client = self._connect_sync()
+            return bool(client.is_connected())
 
         try:
             return await asyncio.to_thread(_check)

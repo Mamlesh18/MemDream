@@ -545,12 +545,6 @@ class Settings(BaseSettings):
     weaviate_class_name: str = "MemDreamMemory"
     weaviate_use_multi_tenancy: bool = True
 
-    #: Weaviate vector store.
-    weaviate_url: str = "http://localhost:8080"
-    weaviate_api_key: str = ""
-    weaviate_class_name: str = "MemDreamMemory"
-    weaviate_use_multi_tenancy: bool = True
-
     #: LanceDB: a local directory, or s3:// / gs:// / az:// for a table shared
     #: by several machines. Object-storage credentials come from the usual
     #: AWS_* / GOOGLE_* / AZURE_* variables, read by LanceDB.
