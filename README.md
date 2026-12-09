@@ -499,6 +499,7 @@ the REST endpoints: [`docs/self-hosting.md`](https://github.com/Mamlesh18/MemDre
 | | |
 |---|---|
 | [`docs/sdk.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/sdk.md) | Every method and argument — start here |
+| [`docs/troubleshooting.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/troubleshooting.md) | Common first-run errors and how to fix them |
 | [`docs/benchmarks.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/benchmarks.md) | Evaluation results and how to reproduce them |
 | [`docs/prompts.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/prompts.md) | Instructions, and replacing a step's prompt |
 | [`docs/providers.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/providers.md) | Every LLM, embedding and vector store provider |
