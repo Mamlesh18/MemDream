@@ -33,6 +33,7 @@ class OpenAICompatibleLLMProvider(OpenAIStyleLLMProvider):
         settings: Settings | None = None,
         supports_json_mode: bool = True,
         sends_temperature: bool = True,
+        token_param: str = "max_tokens",
     ) -> None:
         try:
             from openai import AsyncOpenAI
@@ -55,6 +56,7 @@ class OpenAICompatibleLLMProvider(OpenAIStyleLLMProvider):
             settings=llm_settings,
             supports_json_mode=supports_json_mode,
             sends_temperature=sends_temperature,
+            token_param=token_param,
         )
 
 
@@ -74,4 +76,5 @@ def from_settings(settings: Settings, provider: str) -> OpenAICompatibleLLMProvi
         settings=settings,
         supports_json_mode=endpoint.provider.chat.json_mode,
         sends_temperature=not endpoint.provider.chat.fixed_sampling,
+        token_param=endpoint.provider.chat.token_param,
     )

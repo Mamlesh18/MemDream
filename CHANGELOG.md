@@ -13,6 +13,49 @@ pip install memdream==0.3.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Claude works with current models.** Opus 5.5, Sonnet 5.5 and Haiku 5.5
+  return a 400 for `temperature` and for an assistant prefill, both of which
+  MemDream sent on every call. Neither is sent now. Current models always
+  think and thinking counts against `max_tokens`, so the ceiling leaves room
+  for it. Refusals are reported as refusals, and on models that support it
+  Anthropic's server-side fallback reruns a declined request. Requires
+  `anthropic>=2.18`.
+- **Gemini works again.** The default `gemini-2.0-flash` was shut down on
+  2026-06-01. Gemini 3 ignores `temperature`, so none is sent, and thinking
+  gets room. `DREAM_LLM__REASONING_EFFORT` (as `thinking_level`)
+  needs `google-genai>=3`, which needs Python 3.11+; older SDKs still work
+  without it.
+- **OpenAI-style providers adapt to reasoning models.** A model that rejects
+  `temperature`, wants `max_completion_tokens` or rejects `reasoning_effort`
+  has that parameter dropped or renamed on the first rejection. This doesn't
+  use up a retry. A reply cut off by the token limit gets one retry with room
+  to finish.
+
+### Changed
+
+- New default models:
+
+  | Provider | Old default | New default | Why |
+  |---|---|---|---|
+  | `openai` | `gpt-4o-mini` | `gpt-6-luna` | gpt-4o-mini shuts down on 2027-01-14; gpt-6-luna is OpenAI's named replacement and cheaper |
+  | `openrouter` | `openai/gpt-4o-mini` | `openai/gpt-6-luna` | same |
+  | `anthropic` | `claude-sonnet-4-5` | `claude-opus-5-5` | current model |
+  | `gemini` | `gemini-2.0-flash` | `gemini-3.6-flash` | old default shut down |
+  | `xai` | none | `grok-4.3` | — |
+  | `deepseek` | none | `deepseek-flash` | — |
+
+  `llm="xai"` and `llm="deepseek"` now work without naming a model. Naming a
+  model still overrides the default.
+
+### Added
+
+- `DREAM_LLM__REASONING_EFFORT` (`low`, `medium`, `high`, …) controls how hard
+  thinking models think. It's sent as `reasoning_effort` (OpenAI-style),
+  `output_config.effort` (Claude) or `thinking_level` (Gemini). Empty keeps
+  the model's own default.
+
 ### Added
 
 - Alibaba Cloud Model Studio (Qwen) chat provider via `llm="qwen:qwen-plus"`.

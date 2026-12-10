@@ -8,7 +8,7 @@ chosen independently: Claude for chat with OpenAI embeddings is a normal setup.
 
 ```python
 MemDream(
-    llm="openrouter:openai/gpt-4o-mini",         # provider:model
+    llm="openrouter:openai/gpt-6-luna",         # provider:model
     embeddings="openai:text-embedding-3-small",  # provider:model[:dimensions]
     vector="qdrant:http://localhost:6333",        # provider[:target]
     instructions=...,
@@ -31,27 +31,27 @@ a PR that flips `verified=True` in the registry is very welcome.
 
 | Provider | `llm=` | Default model | Key | Install | Verified | Notes |
 |---|---|---|---|---|---|---|
-| OpenAI | `openai` | `gpt-4o-mini` | `OPENAI_API_KEY` | included | yes | — |
+| OpenAI | `openai` | `gpt-6-luna` | `OPENAI_API_KEY` | included | yes | — |
 | Azure OpenAI | `azure_openai` | `gpt-4o-mini` | `AZURE_OPENAI_API_KEY` | included | yes | Models are deployment names; also set AZURE_OPENAI_ENDPOINT. |
-| Anthropic | `anthropic` | `claude-sonnet-4-5` | `ANTHROPIC_API_KEY` | `pip install "memdream[anthropic]"` | offline | Chat only: pair with another provider for embeddings. |
-| Google Gemini | `gemini` | `gemini-2.0-flash` | `GEMINI_API_KEY` | `pip install "memdream[gemini]"` | offline | GOOGLE_API_KEY is read too. |
+| Anthropic | `anthropic` | `claude-opus-5-5` | `ANTHROPIC_API_KEY` | `pip install "memdream[anthropic]"` | offline | Chat only: pair with another provider for embeddings. `claude-sonnet-5-5` or `claude-haiku-5-5` for lower cost. |
+| Google Gemini | `gemini` | `gemini-3.6-flash` | `GEMINI_API_KEY` | `pip install "memdream[gemini]"` | offline | GOOGLE_API_KEY is read too. |
 | Ollama | `ollama` | `llama3.2` | none | included | offline | Runs locally: no key, no per-token cost. |
 | Together AI | `together` | `meta-llama/Llama-3.3-70B-Instruct-Turbo` | `TOGETHER_API_KEY` | included | offline | — |
 | Fireworks AI | `fireworks` | `accounts/fireworks/models/llama-v3p3-70b-instruct` | `FIREWORKS_API_KEY` | included | offline | — |
-| OpenRouter | `openrouter` | `openai/gpt-4o-mini` | `OPENROUTER_API_KEY` | included | offline | One key for hundreds of models: name any as `openrouter:<vendor>/<model>`. |
+| OpenRouter | `openrouter` | `openai/gpt-6-luna` | `OPENROUTER_API_KEY` | included | offline | One key for hundreds of models: name any as `openrouter:<vendor>/<model>`. |
 | Groq | `groq` | `llama-3.3-70b-versatile` | `GROQ_API_KEY` | included | offline | — |
 | Alibaba Cloud Model Studio (Qwen) | `qwen` | `qwen-plus` | `DASHSCOPE_API_KEY` | included | offline | For China-region keys use `llm="openai_compatible:qwen-plus"`, set `DREAM_OPENAI_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1` and `DREAM_LLM_API_KEY` to your China-region key; model availability and thinking-mode parameter support vary by region. |
-| DeepSeek | `deepseek` | — | `DEEPSEEK_API_KEY` | included | offline | Name a current model: `deepseek:<model>` (models were renamed in 2026). |
+| DeepSeek | `deepseek` | `deepseek-flash` | `DEEPSEEK_API_KEY` | included | offline | `deepseek-v4-pro` for the larger model. |
 | Mistral AI | `mistral` | `mistral-small-latest` | `MISTRAL_API_KEY` | included | offline | — |
 | Moonshot AI (Kimi) | `moonshot` | `kimi-k3.1-pro` | `MOONSHOT_API_KEY` | included | offline | K3 models fix temperature at 1.0, so MemDream sends none; DREAM_LLM__TEMPERATURE has no effect here. |
-| xAI (Grok) | `xai` | — | `XAI_API_KEY` | included | offline | Name a model: `xai:<model>`. GET /v1/models lists yours. |
+| xAI (Grok) | `xai` | `grok-4.3` | `XAI_API_KEY` | included | offline | `grok-4.7` for the most capable model. |
 | Cerebras | `cerebras` | `gpt-oss-120b` | `CEREBRAS_API_KEY` | included | offline | — |
 | DeepInfra | `deepinfra` | — | `DEEPINFRA_API_KEY` | included | offline | Name a chat model: `deepinfra:<org>/<model>`. |
 | SambaNova | `sambanova` | — | `SAMBANOVA_API_KEY` | included | offline | Name a model: `sambanova:<model>`. |
 | Hugging Face Inference Providers | `huggingface` | — | `HF_TOKEN` | included | offline | Name a model, optionally pinned to a provider: `huggingface:<org>/<model>[:<provider>]`. |
 | LM Studio | `lmstudio` | — | none | included | offline | Runs locally. Name the loaded model; for embeddings give its width: `lmstudio:<model>:<dimensions>`. |
 | vLLM | `vllm` | — | `VLLM_API_KEY` | included | offline | Self-hosted. Name the served model; for embeddings give its width. VLLM_API_KEY is sent if the server was started with --api-key. |
-| LiteLLM (Bedrock, Vertex AI, Cohere, Voyage, 100+ more) | `litellm` | — | each service's own | `pip install "memdream[litellm]"` | offline | Name the model as LiteLLM does: `litellm:bedrock/<model-id>`, `litellm:vertex_ai/gemini-2.5-flash`, `litellm:cohere/<model>`. Credentials are read by LiteLLM from each service's usual variables (AWS_*, COHERE_API_KEY, ...). Embeddings also need their width: `litellm:<model>:<dimensions>`. |
+| LiteLLM (Bedrock, Vertex AI, Cohere, Voyage, 100+ more) | `litellm` | — | each service's own | `pip install "memdream[litellm]"` | offline | Name the model as LiteLLM does: `litellm:bedrock/<model-id>`, `litellm:vertex_ai/gemini-3.6-flash`, `litellm:cohere/<model>`. Credentials are read by LiteLLM from each service's usual variables (AWS_*, COHERE_API_KEY, ...). Embeddings also need their width: `litellm:<model>:<dimensions>`. |
 | Any OpenAI-compatible endpoint | `openai_compatible` | — | none | included | offline | Bring your own: set DREAM_OPENAI_BASE_URL and a model. OPENAI_API_KEY or DREAM_LLM_API_KEY is sent if set. |
 | Offline fake | `fake` | `fake` | none | included | offline | Deterministic heuristics for tests and demos. No network. |
 

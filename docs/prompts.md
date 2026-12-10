@@ -14,7 +14,7 @@ mem = MemDream(
     Ignore: payment details, insurance numbers, small talk.
     Example: "I'm allergic to penicillin" -> "User is allergic to penicillin."
     """,
-    llm="openai:gpt-4o-mini",
+    llm="openai:gpt-6-luna",
     embeddings="openai:text-embedding-3-small",
 )
 ```
@@ -307,7 +307,7 @@ from memdream import MemDream
 mem = MemDream(
     user_id="test",
     instructions=INSTRUCTIONS,
-    llm="openai:gpt-4o-mini",
+    llm="openai:gpt-6-luna",
     embeddings="openai:text-embedding-3-small",
     database="memory",
 )
