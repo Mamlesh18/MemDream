@@ -40,6 +40,7 @@ a PR that flips `verified=True` in the registry is very welcome.
 | Fireworks AI | `fireworks` | `accounts/fireworks/models/llama-v3p3-70b-instruct` | `FIREWORKS_API_KEY` | included | offline | — |
 | OpenRouter | `openrouter` | `openai/gpt-6-luna` | `OPENROUTER_API_KEY` | included | offline | One key for hundreds of models: name any as `openrouter:<vendor>/<model>`. |
 | Groq | `groq` | `llama-3.3-70b-versatile` | `GROQ_API_KEY` | included | offline | — |
+| Alibaba Cloud Model Studio (Qwen) | `qwen` | `qwen-plus` | `DASHSCOPE_API_KEY` | included | offline | For China-region keys use `llm="openai_compatible:qwen-plus"`, set `DREAM_OPENAI_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1` and `DREAM_LLM_API_KEY` to your China-region key; model availability and thinking-mode parameter support vary by region. |
 | DeepSeek | `deepseek` | `deepseek-flash` | `DEEPSEEK_API_KEY` | included | offline | `deepseek-v4-pro` for the larger model. |
 | Mistral AI | `mistral` | `mistral-small-latest` | `MISTRAL_API_KEY` | included | offline | — |
 | Moonshot AI (Kimi) | `moonshot` | `kimi-k3.1-pro` | `MOONSHOT_API_KEY` | included | offline | K3 models fix temperature at 1.0, so MemDream sends none; DREAM_LLM__TEMPERATURE has no effect here. |
@@ -72,7 +73,7 @@ a PR that flips `verified=True` in the registry is very welcome.
 | Any OpenAI-compatible endpoint | `openai_compatible` | — | 1536 | none | offline |
 | Offline fake | `fake` | `fake` | 256 | none | offline |
 
-Chat only, no embeddings: Anthropic, Fireworks AI, OpenRouter, Groq, DeepSeek, Moonshot AI (Kimi), xAI (Grok), Cerebras, SambaNova, Hugging Face Inference Providers.
+Chat only, no embeddings: Anthropic, Fireworks AI, OpenRouter, Groq, Alibaba Cloud Model Studio (Qwen), DeepSeek, Moonshot AI (Kimi), xAI (Grok), Cerebras, SambaNova, Hugging Face Inference Providers.
 
 ## Vector stores (`vector=`)
 

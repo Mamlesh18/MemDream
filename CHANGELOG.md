@@ -58,6 +58,8 @@ pip install memdream==0.3.0
 
 ### Added
 
+- Alibaba Cloud Model Studio (Qwen) chat provider via `llm="qwen:qwen-plus"`.
+
 - LangChain 1.x integration, `pip install "memdream[langchain]"`
   ([docs/langchain.md](docs/langchain.md)):
   - `MemDreamMiddleware` for `create_agent`: searches memory once per run
