@@ -187,6 +187,19 @@ PROVIDERS: tuple[Provider, ...] = (
         website="https://console.groq.com",
     ),
     Provider(
+        name="qwen",
+        label="Alibaba Cloud Model Studio (Qwen)",
+        adapter="openai",
+        base_url="https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+        key_env="DASHSCOPE_API_KEY",
+        chat=Chat("qwen-plus"),
+        website="https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope",
+        note="For China-region keys use `llm=\"openai_compatible:qwen-plus\"`, "
+        "set `DREAM_OPENAI_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1` "
+        "and `DREAM_LLM_API_KEY` to your China-region key; "
+        "model availability and thinking-mode parameter support vary by region.",
+    ),
+    Provider(
         name="deepseek",
         label="DeepSeek",
         adapter="openai",
