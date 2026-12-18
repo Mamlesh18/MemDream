@@ -13,6 +13,10 @@ pip install memdream==0.4.0
 
 ## [Unreleased]
 
+### Added
+
+- Perplexity Sonar for web-grounded answers via `llm="perplexity:sonar"` and `PERPLEXITY_API_KEY`.
+
 ## [0.4.0] - 2026-12-18
 
 **Upgrade if you use Claude or Gemini:** on 0.3.0 neither works with current

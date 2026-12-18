@@ -187,6 +187,17 @@ PROVIDERS: tuple[Provider, ...] = (
         website="https://console.groq.com",
     ),
     Provider(
+        name="perplexity",
+        label="Perplexity (Sonar)",
+        adapter="openai",
+        base_url="https://api.perplexity.ai",
+        key_env="PERPLEXITY_API_KEY",
+        chat=Chat("sonar"),
+        website="https://docs.perplexity.ai/docs/agent-api/migrate-from-sonar/how-to",
+        note="Use Sonar for web-grounded answers. For low-cost structured calls, "
+        "choose a model without web search.",
+    ),
+    Provider(
         name="qwen",
         label="Alibaba Cloud Model Studio (Qwen)",
         adapter="openai",
