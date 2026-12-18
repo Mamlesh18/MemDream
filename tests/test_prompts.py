@@ -343,6 +343,8 @@ async def test_ready_reports_which_prompts_are_in_force(container):
         ({"vector": "memory"}, {"vector_provider": "memory"}),
         ({"vector": "qdrant:http://localhost:6333"},
          {"vector_provider": "qdrant", "qdrant_url": "http://localhost:6333"}),
+        ({"vector": "weaviate:http://localhost:8080"},
+         {"vector_provider": "weaviate", "weaviate_url": "http://localhost:8080"}),
         ({"vector": "chroma:./data/chroma"},
          {"vector_provider": "chroma", "chroma_path": "./data/chroma"}),
         ({"vector": "chroma:http://chroma.internal:8000"},

@@ -62,6 +62,7 @@ rerank-local = ["sentence-transformers>=3.0"]
 lancedb = ["lancedb>=0.40", "pyarrow>=19"]
 milvus = ["pymilvus>=2.4"]
 azure-search = ["azure-search-documents>=11.5", "azure-core>=1.30"]
+weaviate = ["weaviate-client>=4.6"]
 
 # LLM / embedding SDKs. OpenAI, Azure, Ollama, Together and Fireworks all
 # go through the `openai` package, which is a base dependency; only these two

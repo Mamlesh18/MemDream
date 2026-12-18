@@ -310,7 +310,7 @@ MemDream(
 | LLM (19 + LiteLLM) | OpenAI · Azure OpenAI · Anthropic · Gemini · Ollama · Groq · DeepSeek · Mistral · Moonshot (Kimi) · xAI · Together · Fireworks · Cerebras · DeepInfra · SambaNova · OpenRouter · Hugging Face · LM Studio · vLLM · any OpenAI-compatible endpoint · **Bedrock, Vertex AI, Cohere and 100+ more via LiteLLM** | each provider's own variable: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, … |
 | Embeddings (10 + LiteLLM) | OpenAI · Azure OpenAI · Gemini · Ollama · Mistral · Jina · Together · DeepInfra · LM Studio · vLLM · any OpenAI-compatible endpoint · Bedrock, Vertex AI, Cohere, Voyage via LiteLLM | same |
 | Database | `memory` (no server, for trying it) · MongoDB · PostgreSQL | — |
-| Vector index | FAISS (default, local files) · in-memory · LanceDB (local or S3, shareable) · MongoDB Atlas Vector Search · Qdrant · pgvector · Chroma · Pinecone · Milvus · Azure AI Search | — |
+| Vector index | FAISS (default, local files) · in-memory · LanceDB (local or S3, shareable) · MongoDB Atlas Vector Search · Qdrant · pgvector · Chroma · Pinecone · Milvus · Azure AI Search · Weaviate | — |
 | Reranker (optional) | Cohere · Jina · Voyage · local cross-encoder (no key) · Bedrock and more via LiteLLM | `COHERE_API_KEY`, `JINA_API_KEY`, `VOYAGE_API_KEY` |
 
 Every provider, its default model, key variable and install extra: [`docs/providers.md`](https://github.com/Mamlesh18/MemDream/blob/main/docs/providers.md).

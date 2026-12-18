@@ -125,4 +125,20 @@ def build_vector_store(
             dimensions=dims,
         )
 
+    if name == "weaviate":
+        from memdream.engine.providers.vector_store.weaviate_store import WeaviateVectorStore
+
+        if not settings.weaviate_url:
+            raise ConfigurationError(
+                "Weaviate needs a URL. Set DREAM_WEAVIATE_URL."
+            )
+        return WeaviateVectorStore(
+            url=settings.weaviate_url,
+            api_key=settings.weaviate_api_key or None,
+            class_name=settings.weaviate_class_name,
+            dimensions=dims,
+            grpc_port=settings.weaviate_grpc_port,
+            use_multi_tenancy=settings.weaviate_use_multi_tenancy,
+        )
+
     raise ConfigurationError(f"Unknown vector store provider: {name!r}")
