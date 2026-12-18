@@ -62,7 +62,7 @@ pip install "memdream[langchain]"         # LangChain middleware, tools, retriev
 pip install "memdream[gemini,postgres]"    # several at once
 ```
 
-Pin a version (`memdream==0.3.0`) in anything that matters. Releases and upgrade
+Pin a version (`memdream==0.4.0`) in anything that matters. Releases and upgrade
 notes: [`CHANGELOG.md`](https://github.com/Mamlesh18/MemDream/blob/main/CHANGELOG.md). The latest unreleased code:
 `pip install "memdream @ git+https://github.com/Mamlesh18/MemDream.git"`.
 
@@ -307,7 +307,7 @@ MemDream(
 
 | Piece | Options | Key from |
 |---|---|---|
-| LLM (19 + LiteLLM) | OpenAI · Azure OpenAI · Anthropic · Gemini · Ollama · Groq · DeepSeek · Mistral · Moonshot (Kimi) · xAI · Together · Fireworks · Cerebras · DeepInfra · SambaNova · OpenRouter · Hugging Face · LM Studio · vLLM · any OpenAI-compatible endpoint · **Bedrock, Vertex AI, Cohere and 100+ more via LiteLLM** | each provider's own variable: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, … |
+| LLM (20 + LiteLLM) | OpenAI · Azure OpenAI · Anthropic · Gemini · Ollama · Groq · DeepSeek · Mistral · Moonshot (Kimi) · Qwen (Alibaba) · xAI · Together · Fireworks · Cerebras · DeepInfra · SambaNova · OpenRouter · Hugging Face · LM Studio · vLLM · any OpenAI-compatible endpoint · **Bedrock, Vertex AI, Cohere and 100+ more via LiteLLM** | each provider's own variable: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, … |
 | Embeddings (10 + LiteLLM) | OpenAI · Azure OpenAI · Gemini · Ollama · Mistral · Jina · Together · DeepInfra · LM Studio · vLLM · any OpenAI-compatible endpoint · Bedrock, Vertex AI, Cohere, Voyage via LiteLLM | same |
 | Database | `memory` (no server, for trying it) · MongoDB · PostgreSQL | — |
 | Vector index | FAISS (default, local files) · in-memory · LanceDB (local or S3, shareable) · MongoDB Atlas Vector Search · Qdrant · pgvector · Chroma · Pinecone · Milvus · Azure AI Search | — |
@@ -435,7 +435,7 @@ adds is doing it in open source, inside your own process, with any model.
 | Background consolidation | built in, automatic | not available | Dream | dreams (API-triggered job) |
 | Prompts | your `instructions` plus built-in rules; any step replaceable | custom instructions | custom instructions | an `instructions` string |
 | Audit of every decision | yes, with reasons, NOOPs included | per-memory history | events feed | memory versions |
-| Models | 19 chat providers incl. OpenAI, Anthropic, Gemini, Groq, Mistral, Ollama | many | managed | Claude only |
+| Models | 20 chat providers incl. OpenAI, Anthropic, Gemini, Groq, Mistral, Ollama | many | managed | Claude only |
 | Languages | Python | Python, TypeScript | Python, TypeScript, REST | any (API) |
 
 Mem0 has a far larger ecosystem (TypeScript, integrations, MCP, a graph over

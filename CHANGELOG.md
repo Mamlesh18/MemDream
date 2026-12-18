@@ -8,10 +8,19 @@ version may contain breaking changes, and they are always listed.
 Install a specific release:
 
 ```bash
-pip install memdream==0.3.0
+pip install memdream==0.4.0
 ```
 
 ## [Unreleased]
+
+## [0.4.0] - 2026-12-18
+
+**Upgrade if you use Claude or Gemini:** on 0.3.0 neither works with current
+models (see Fixed). Also recommended for OpenAI users: 0.3.0's default,
+`gpt-4o-mini`, shuts down on 2027-01-14.
+
+New: LanceDB, rerankers, a LangChain integration, Qwen, and a troubleshooting
+guide.
 
 ### Fixed
 
@@ -51,14 +60,9 @@ pip install memdream==0.3.0
 
 ### Added
 
-- `DREAM_LLM__REASONING_EFFORT` (`low`, `medium`, `high`, …) controls how hard
-  thinking models think. It's sent as `reasoning_effort` (OpenAI-style),
-  `output_config.effort` (Claude) or `thinking_level` (Gemini). Empty keeps
-  the model's own default.
-
-### Added
-
-- Alibaba Cloud Model Studio (Qwen) chat provider via `llm="qwen:qwen-plus"`.
+- Alibaba Cloud Model Studio (Qwen) chat provider: `llm="qwen"` (default
+  `qwen-plus`, international endpoint, `DASHSCOPE_API_KEY`). China-region
+  setup is in docs/providers.md. Contributed by @AryaLolusare2712 (#64).
 
 - LangChain 1.x integration, `pip install "memdream[langchain]"`
   ([docs/langchain.md](docs/langchain.md)):
@@ -90,6 +94,19 @@ pip install memdream==0.3.0
   or `az://`. Scope is a pre-filter; by default every read sees other
   processes' writes (`DREAM_LANCEDB_READ_CONSISTENCY_SECONDS`). Runs in the
   conformance suite on every CI run.
+- `DREAM_LLM__REASONING_EFFORT` (`low`, `medium`, `high`, …) controls how hard
+  thinking models think. It's sent as `reasoning_effort` (OpenAI-style),
+  `output_config.effort` (Claude) or `thinking_level` (Gemini). Empty keeps
+  the model's own default.
+- [docs/troubleshooting.md](docs/troubleshooting.md): common first-run errors,
+  each quoted exactly with its fix. Contributed by @syed7-crypto (#67).
+
+### Upgrading
+
+- `memdream[anthropic]` now needs `anthropic>=2.18`, the SDK release that
+  removed `temperature`.
+- If you relied on the old defaults, name the model explicitly, e.g.
+  `llm="openai:gpt-4o-mini"` until 2027-01-14.
 
 ## [0.3.0] - 2026-12-08
 
@@ -273,7 +290,8 @@ First tagged release.
 - Library mode now logs warnings only, to stderr; pass `log_level="INFO"` for
   the previous detail.
 
-[Unreleased]: https://github.com/Mamlesh18/MemDream/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/Mamlesh18/MemDream/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Mamlesh18/MemDream/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Mamlesh18/MemDream/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Mamlesh18/MemDream/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/Mamlesh18/MemDream/compare/v0.1.1...v0.1.2
